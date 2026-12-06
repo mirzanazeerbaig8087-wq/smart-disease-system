@@ -150,11 +150,11 @@ BODY_MAP = {
 
 def safe_render(template_name, fallback='/home'):
     try:
-        path = os.path.join(BASE_DIR, 'templates', template_name)
-        if os.path.exists(path): return render_template(template_name)
-        alt = template_name.lower()
-        if os.path.exists(os.path.join(BASE_DIR, 'templates', alt)): return render_template(alt)
-        return f"<h2 style='font-family:sans-serif;text-align:center;margin-top:60px'>{template_name} Coming Soon</h2><p style='text-align:center'><a href='/home'>Back to Home</a></p>"
+        for name in [template_name, template_name.lower(), template_name.capitalize()]:
+            path = os.path.join(BASE_DIR, 'templates', name)
+            if os.path.exists(path):
+                return render_template(name)
+        return redirect(fallback)
     except Exception as e:
         print(f"safe_render {template_name} error {e}")
         return redirect(fallback)
@@ -198,23 +198,19 @@ def logout(): session.clear(); return redirect(url_for('cover_page'))
 @app.route('/pp')
 def pp_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
-    preselected_symptoms = session.pop('bodymap_symptoms', [])
-    preselected_gender = session.get('bodymap_gender', session.get('gender',''))
-    preselected_part = session.get('bodymap_part','')
+    preselected_symptoms = session.pop('bodymap_symptoms', []) or []
+    preselected_gender = session.get('bodymap_gender', session.get('gender','')) or ''
+    preselected_part = session.get('bodymap_part','') or ''
     url_sym = request.args.get('symptoms','')
     if url_sym:
         preselected_symptoms = [s.strip() for s in url_sym.split(',') if s.strip()]
-    try:
-        for name in ['PP.html', 'pp.html', 'PP.HTML']:
-            if os.path.exists(os.path.join(BASE_DIR, 'templates', name)):
-                return render_template(name, symptoms=all_symptoms, total_diseases=len(diseases_data),
-                    preselected_symptoms=preselected_symptoms, preselected_gender=preselected_gender, preselected_part=preselected_part,
-                    bodymap=BODY_MAP)
-        return render_template('PP.html', symptoms=all_symptoms, total_diseases=len(diseases_data),
-            preselected_symptoms=preselected_symptoms, preselected_gender=preselected_gender, preselected_part=preselected_part, bodymap=BODY_MAP)
-    except Exception as e:
-        print(f"PP ERROR: {e}")
-        return f"<h2>Welcome {session.get('username','User')}!</h2><p>Symptoms: {preselected_symptoms}</p><a href='/home'>Home</a>", 200
+    return render_template('pp.html',
+        symptoms=all_symptoms,
+        total_diseases=len(diseases_data),
+        preselected_symptoms=preselected_symptoms,
+        preselected_gender=preselected_gender,
+        preselected_part=preselected_part,
+        bodymap=BODY_MAP)
 
 # === BODY MAP API ===
 @app.route('/api/bodymap', methods=['GET','POST'])
@@ -285,7 +281,7 @@ def my_profile_page():
             if os.path.exists(os.path.join(BASE_DIR, 'templates', name)):
                 return render_template(name, user=user_data)
     except Exception as e: print(f"Profile error: {e}")
-    return f"<h2>{user_data['username']}</h2><p>{user_data['email']}</p><a href='/home'>Home</a>"
+    return redirect(url_for('home_page'))
 @app.route('/wellbeing')
 def wellbeing_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))

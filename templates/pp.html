@@ -47,7 +47,6 @@
     </style>
 </head>
 <body>
-    <!-- PP DATA - SARA JINJA YAHI HAI, JS ME EK BHI {{ }} NAHI HAI -->
     <div id="ppData" style="display:none"
       data-symptoms='{{ preselected_symptoms | tojson | safe }}'
       data-gender="{{ preselected_gender or '' }}"
@@ -102,7 +101,7 @@
             <input type="hidden" name="longitude" id="lonField">
             <input type="hidden" name="body_part" id="body_part_field" value="">
             <input type="hidden" name="bodymap_symptoms" id="bodymap_symptoms_field" value="">
-            <button class="predict-btn" type="submit" id="predictBtn">Predict</button>
+            <button class="predict-btn" type="submit" id="predictBtn">Analyze ➜</button>
             <div class="footer">AI-powered analysis • HIPAA compliant 🔒</div>
         </div>
         <input type="file" id="cameraInput" name="medical_report" accept="image/*" capture="environment" style="display:none">
@@ -143,7 +142,7 @@
     <div id="termsModal" class="overlay"><div class="modal-card"><div class="modal-head"><b>📃 Terms</b><button id="closeTerms" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button></div><div class="modal-body"><p>Not a doctor. AI only. Consult real doctor. As-is basis.</p></div></div></div>
     <div id="langModal" class="overlay"><div class="modal-card" style="max-width:380px;"><div class="modal-head"><b>🌐 Language</b><button id="closeLang" style="background:rgba(255,255,255,0.08); border:none; color:#fff; width:28px; height:28px; border-radius:50%; cursor:pointer;">✕</button></div><div class="modal-body" style="padding:12px;"><div onclick="selectLang('en')" style="padding:14px; background:#fff; color:#121a2b; border-radius:12px; margin-bottom:8px; cursor:pointer; font-weight:600;">🇺🇸 English ✓</div><div onclick="selectLang('hi')" style="padding:14px; background:#2d3a55; border:1px solid #3a4a6b; border-radius:12px; margin-bottom:8px; cursor:pointer;">🇮🇳 हिंदी</div><div onclick="selectLang('mr')" style="padding:14px; background:#2d3a55; border:1px solid #3a4a6b; border-radius:12px; cursor:pointer;">🇮🇳 मराठी</div></div></div></div>
 <div class="bottom-nav">
-  <a href="/pp" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="/home" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
   <a href="/emergency" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Emergency</span></a>
   <a href="/doctor-ai" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 8V6M12 18v-2M8 12H6M18 12h-2"/></svg><span>Doctor AI</span></a>
   <a href="/wellbeing" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>Well-Being</span></a>
@@ -227,7 +226,6 @@ document.getElementById('pname').addEventListener('change', function(){
     let u = JSON.parse(localStorage.getItem('login_user')||'{}');
     u.name = this.value; localStorage.setItem('login_user', JSON.stringify(u));
 });
-// ===== BODY MAP FIX - NO JINJA IN JS, VS CODE ERROR 0 =====
 (function(){
   try{
     var el = document.getElementById('ppData');
