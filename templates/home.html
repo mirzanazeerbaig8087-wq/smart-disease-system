@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Home - Predict AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0a1220">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a1220; --bg2:#162032; --card1:#1c2740; --card2:#121a2b;
+  --border:#2a3650; --text:#ffffff; --muted:#8a9bb5; --muted2:#5a6b8a;
+  --nav:rgba(11,14,24,.96); --nav-border:#1e2436; --chip:#1c2740; --chip-text:#c2d1e8;
+  --blue:#2f80ff; --blue2:#6bb6ff; --input-bg:#0f172a; --drawer:#111a2e;
+}
+body[data-theme="light"]{
+  --bg:#f2f6fa; --bg2:#ffffff; --card1:#ffffff; --card2:#ffffff;
+  --border:#dbe6f0; --text:#0f2033; --muted:#5b6b80; --muted2:#7a8aa0;
+  --nav:#ffffff; --nav-border:#dbe6f0; --chip:#ffffff; --chip-text:#1e3a52;
+  --blue:#1a6ef0; --blue2:#3b8bff; --input-bg:#eef3f8; --drawer:#ffffff;
+}
+body{background:var(--bg);min-height:100vh;color:var(--text);padding:16px 16px 100px;transition:.3s}
+.topBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{line-height:1.1}
+.brand-main{font-size:23px;font-weight:800;color:var(--blue)}
+.brand-sub{font-size:9px;color:var(--muted2);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;margin-left:2px}
+.avatar{width:42px;height:42px;background:var(--blue);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;cursor:pointer}
+.greet{margin:6px 0 16px}
+.greet p{color:var(--muted);font-size:12px}
+.greet h1{font-size:26px;line-height:1.25;margin-top:6px;font-weight:700}
+.greet h1 span{color:var(--blue)}
+.symptoms-banner{background:linear-gradient(90deg,#1a6ef0,#3b8bff);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center;text-decoration:none;color:#fff;position:relative;overflow:hidden}
+.sym-icon{width:52px;height:52px;background:rgba(255,255,255,.22);border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sym-text{flex:1}.sym-text h3{font-size:16px}.sym-text p{font-size:11.5px;opacity:.9;margin-top:4px;line-height:1.4}
+.sym-arrow{width:32px;height:32px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec{margin-top:20px;display:flex;justify-content:space-between;align-items:center}
+.sec h3{font-size:15px}.sec a{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.card{background:var(--card1);border:1px solid var(--border);border-radius:16px;padding:16px 14px;text-decoration:none;color:var(--text);display:block;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card:active{transform:scale(.97)}
+.c-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:11px}
+.card h4{font-size:14px}.card p{font-size:11px;color:var(--muted);line-height:1.5;margin-top:5px}
+.badge{position:absolute;top:0;right:0;background:var(--blue);color:#fff;font-size:8.5px;font-weight:700;padding:5px 8px;border-radius:0 0 0 10px}
+.badge.green{background:#059669}.badge.purple{background:#7c3aed}.badge.orange{background:#ea580c}
+.quick-row{display:flex;gap:9px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+.quick-row::-webkit-scrollbar{display:none}
+.q-item{background:var(--chip);border:1px solid var(--border);border-radius:20px;padding:9px 13px;white-space:nowrap;text-decoration:none;color:var(--chip-text);font-size:12px;font-weight:500;display:flex;align-items:center;gap:7px}
+.q-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.report-card{background:var(--card1);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:12px;display:flex;gap:13px;align-items:center;text-decoration:none;color:var(--text)}
+.report-card h4{font-size:14px}.report-card p{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.emergency{background:linear-gradient(90deg,#0a2540,#0e4a5a);border-radius:16px;padding:16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+.emergency h3{font-size:15px}.emergency p{font-size:11px;color:#cbd5e1;margin-top:4px}
+.emergency button{background:#fff;color:#0a2540;border:none;padding:9px 13px;border-radius:9px;font-weight:700;font-size:11.5px;cursor:pointer;margin-top:11px}
+.emergency-badge{display:inline-block;background:rgba(255,255,255,.15);padding:5px 9px;border-radius:20px;font-size:9px;font-weight:700;margin-bottom:8px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid var(--nav-border);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:999}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--muted2);font-size:9.5px;font-weight:500;flex:1;background:none;border:none;cursor:pointer}
+.nav-item svg{width:22px;height:22px;stroke:var(--muted2);fill:none;stroke-width:1.8}
+.nav-item.active{color:var(--blue)}.nav-item.active svg{stroke:var(--blue)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:1000}
+.overlay.show{display:block}
+.drawer{position:fixed;top:0;right:-320px;width:300px;max-width:85vw;height:100%;background:var(--drawer);color:var(--text);z-index:1001;transition:.3s;padding:20px;overflow-y:auto;border-left:1px solid var(--border)}
+.drawer.open{right:0}
+.drawer-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.drawer-head h3{font-size:16px}.drawer-head p{font-size:12px;color:var(--muted)}
+.close-btn{margin-left:auto;background:var(--input-bg);border:1px solid var(--border);width:32px;height:32px;border-radius:50%;cursor:pointer;color:var(--text);font-size:16px}
+.drawer-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;font-weight:500;width:100%;background:none;border-left:none;border-right:none;border-top:none;color:var(--text);text-align:left}
+.drawer-item span{font-size:12px;color:var(--muted);font-weight:400}
+.logout-btn{width:100%;background:#ef4444;color:#fff;border:none;padding:12px;border-radius:12px;font-weight:700;margin-top:20px;cursor:pointer}
+.switch{position:relative;width:48px;height:26px;background:#cbd5e1;border-radius:30px;flex-shrink:0;transition:.3s;cursor:pointer}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.switch.on{background:#1a6ef0}.switch.on::after{left:25px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:var(--drawer);color:var(--text);width:100%;max-width:340px;border-radius:18px;padding:20px;border:1px solid var(--border)}
+.modal-box h3{font-size:16px;margin-bottom:6px}.modal-box p{font-size:13px;color:var(--muted);line-height:1.5}
+.modal-box input{width:100%;padding:11px 12px;margin-top:10px;border:1px solid var(--border);border-radius:10px;background:var(--input-bg);color:var(--text);outline:none;font-size:14px}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-row button{flex:1;padding:11px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+.btn-cancel{background:var(--input-bg);color:var(--text);border:1px solid var(--border)!important}
+.btn-confirm{background:var(--blue);color:#fff}.btn-danger{background:#ef4444;color:#fff}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0f2033;color:#fff;padding:10px 16px;border-radius:20px;font-size:12px;display:none;z-index:3000}
+</style>
+</head>
+<body>
+
+<div class="topBar">
+  <div class="brand"><div class="brand-main">⌬ Predict AI</div><div class="brand-sub">smart disease system</div></div>
+  <button class="avatar" id="avatarBtn">U</button>
+</div>
+
+<div class="greet">
+  <p>Hello, <span id="userName">{{ session.get('username','User') }}</span></p>
+  <h1>How are you<br>feeling <span>today?</span></h1>
+</div>
+
+<a href="/pp" class="symptoms-banner">
+  <div class="sym-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M4 5H20V19H4V5Z"/><path d="M8 10H16M8 13.5H13M17 13.5L19 15.5L17 17.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="sym-text"><h3>Symptoms Checker</h3><p>Type symptoms &amp; get AI prediction instantly</p></div>
+  <div class="sym-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f80ff" stroke-width="2.5"><path d="M5 12H19M13 6L19 12L13 18"/></svg></div>
+</a>
+
+<div class="sec"><h3>What do you need?</h3><a href="/pp">View all</a></div>
+<div class="grid">
+  <a href="/bodymap" class="card"><div class="badge">POPULAR</div><div class="c-icon" style="background:rgba(47,128,255,.12)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3b8bff" stroke-width="1.8"><circle cx="12" cy="5" r="2"/><path d="M12 7C10 7 8 8.5 8 10.5V13L6.5 20H9L10.2 14.5H13.8L15 20H17.5L16 13V10.5C16 8.5 14 7 12 7Z"/></svg></div><h4>Body Map</h4><p>Tap on body part &amp; select symptoms</p></a>
+  <a href="/diet_plan" class="card"><div class="badge green">NEW</div><div class="c-icon" style="background:rgba(16,185,129,.12)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.8"><path d="M12 2C7 7 4 11 4 14C4 18 7.5 21 12 21C16.5 21 20 18 20 14C20 11 17 7 12 2Z"/><path d="M12 21C12 16 12 11 12 7" stroke-linecap="round"/></svg></div><h4>Plan Your Diet</h4><p>8 Days AI diet plan for your condition</p></a>
+  <a href="/doctor_ai" class="card"><div class="badge purple">AI</div><div class="c-icon" style="background:rgba(124,58,237,.12)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.8"><path d="M4 6H20V17H4V6Z"/><path d="M8 10.5C8 9.5 9.5 9 12 9C14.5 9 16 9.5 16 10.5C16 12 13 13 12 14.5C11 13 8 12 8 10.5Z"/></svg></div><h4>AI Doctor Chat</h4><p>Chat with AI doctor instantly</p></a>
+  <a href="/book" class="card"><div class="badge orange">BOOK</div><div class="c-icon" style="background:rgba(234,88,12,.12)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8.5 15L10.5 17L15.5 12.5"/></svg></div><h4>Book Doctor / Lab</h4><p>Book appointment &amp; lab tests</p></a>
+</div>
+
+<div class="sec"><h3>Quick Actions</h3></div>
+<div class="quick-row">
+  <a href="/emergency" class="q-item"><span class="q-dot" style="background:#ef4444"></span>Emergency</a>
+  <a href="/wellbeing" class="q-item"><span class="q-dot" style="background:#10b981"></span>Wellbeing</a>
+  <a href="/my-profile" class="q-item"><span class="q-dot" style="background:#7c3aed"></span>My Profile</a>
+  <a href="/family_locker" class="q-item"><span class="q-dot" style="background:#f59e0b"></span>Family Health Locker</a>
+  <a href="/medicine_reminder" class="q-item"><span class="q-dot" style="background:#38bdf8"></span>Medicine Reminder</a>
+  <a href="/medicine_info" class="q-item"><span class="q-dot" style="background:#34d399"></span>Medicine Info</a>
+</div>
+
+<div class="sec"><h3>Last Report</h3><a href="/resultp">View all</a></div>
+<a href="/resultp" class="report-card">
+  <div class="c-icon" style="background:rgba(47,128,255,.12);margin:0;flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b8bff" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2V8H20"/></svg></div>
+  <div style="flex:1"><h4>Your Last Prediction Report</h4><p>All your reports are saved here. Tap to open.</p></div>
+  <div style="color:var(--muted2);font-size:18px">›</div>
+</a>
+
+<div class="emergency">
+  <div><span class="emergency-badge">EMERGENCY ?</span><h3>Need urgent help?</h3><p>Find nearest hospital &amp; ambulance in 1 tap.</p><button onclick="location.href='/emergency'">Get Help Now →</button></div>
+  <div style="width:58px;height:58px;background:rgba(255,255,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2L20 6V12C20 17 16.5 20.5 12 22C7.5 20.5 4 17 4 12V6L12 2Z"/><path d="M12 8V16M8 12H16" stroke="#0a2540" stroke-width="2" stroke-linecap="round"/></svg></div>
+</div>
+
+<div class="bottom-nav">
+  <a href="/home" class="nav-item active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="/pp" class="nav-item"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21L16.5 16.5"/></svg><span>Check</span></a>
+  <a href="/doctor_ai" class="nav-item"><svg viewBox="0 0 24 24"><path d="M4 6H20V17H4V6Z"/><path d="M8 10H16M8 13H13"/></svg><span>AI Doctor</span></a>
+  <a href="/my-profile" class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeProfile()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div class="avatar" id="drawerAvatar" style="width:48px;height:48px">U</div>
+    <div><h3 id="drawerName">{{ session.get('username','User') }}</h3><p id="drawerEmail">{{ session.get('user_email','user@email.com') }}</p></div>
+    <button class="close-btn" onclick="closeProfile()">×</button>
+  </div>
+  <button class="drawer-item" onclick="openEdit()">Edit Account <span>Edit name &amp; email ›</span></button>
+  <div class="drawer-item" style="cursor:default">Turn to Light Mode <span id="themeLabel">Off</span>
+    <div class="switch" id="themeSwitch" onclick="toggleTheme()"></div>
+  </div>
+  <button class="drawer-item" onclick="location.href='/resultp'">My Reports <span>View ›</span></button>
+  <button class="drawer-item" onclick="location.href='/medicine_reminder'">Medicine Reminder <span>View ›</span></button>
+  <button class="drawer-item" onclick="location.href='/family_locker'">Family Health Locker <span>View ›</span></button>
+  <button class="logout-btn" onclick="openLogout()">Logout</button>
+  <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:12px">Predict AI • v1.0 • Smart Disease System</p>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-box">
+    <h3>Edit Account</h3><p>Update your name and email. It will be saved in this app.</p>
+    <input id="editName" placeholder="Full Name">
+    <input id="editEmail" placeholder="Email Address" type="email">
+    <div class="btn-row"><button class="btn-cancel" onclick="closeEdit()">Cancel</button><button class="btn-confirm" onclick="saveEdit()">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="modal" id="logoutModal">
+  <div class="modal-box">
+    <h3>Logout ?</h3><p>Do you want to logout from this app?</p>
+    <div class="btn-row"><button class="btn-cancel" onclick="closeLogout()">No</button><button class="btn-danger" onclick="doLogout()">Yes, Logout</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function applyTheme(){
+  const t = localStorage.getItem('predict_theme') || 'dark';
+  document.body.setAttribute('data-theme', t);
+  const sw = document.getElementById('themeSwitch');
+  const lbl = document.getElementById('themeLabel');
+  if(t==='light'){ sw.classList.add('on'); lbl.textContent='On'; } else { sw.classList.remove('on'); lbl.textContent='Off'; }
+}
+function toggleTheme(){
+  const cur = localStorage.getItem('predict_theme') || 'dark';
+  localStorage.setItem('predict_theme', cur==='light' ? 'dark' : 'light');
+  applyTheme();
+  showToast(cur==='light' ? 'Dark Mode On' : 'Light Mode On');
+}
+function loadUser(){
+  let name = "{{ session.get('username','User') }}";
+  let email = "{{ session.get('user_email','user@email.com') }}";
+  if(localStorage.getItem('predict_name')) name = localStorage.getItem('predict_name');
+  if(localStorage.getItem('predict_email')) email = localStorage.getItem('predict_email');
+  document.getElementById('userName').textContent = name;
+  document.getElementById('drawerName').textContent = name;
+  document.getElementById('drawerEmail').textContent = email;
+  document.getElementById('avatarBtn').textContent = name.charAt(0).toUpperCase();
+  document.getElementById('drawerAvatar').textContent = name.charAt(0).toUpperCase();
+}
+function openProfile(){ document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('show'); }
+function closeProfile(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('avatarBtn').addEventListener('click', openProfile);
+function openEdit(){
+  document.getElementById('editName').value = localStorage.getItem('predict_name') || document.getElementById('userName').textContent;
+  document.getElementById('editEmail').value = localStorage.getItem('predict_email') || '';
+  closeProfile();
+  document.getElementById('editModal').classList.add('show');
+}
+function closeEdit(){ document.getElementById('editModal').classList.remove('show'); }
+function saveEdit(){
+  const n = document.getElementById('editName').value.trim();
+  const e = document.getElementById('editEmail').value.trim();
+  if(!n){ showToast('Please enter name'); return; }
+  localStorage.setItem('predict_name', n);
+  if(e) localStorage.setItem('predict_email', e);
+  fetch('/update_profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,email:e})});
+  loadUser(); closeEdit(); showToast('Account updated successfully');
+}
+function openLogout(){ closeProfile(); document.getElementById('logoutModal').classList.add('show'); }
+function closeLogout(){ document.getElementById('logoutModal').classList.remove('show'); }
+function doLogout(){
+  localStorage.removeItem('predict_name'); localStorage.removeItem('predict_email');
+  window.location.href = '/logout';
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
+  setTimeout(()=> t.style.display='none', 2000);
+}
+applyTheme(); loadUser();
+</script>
+</body>
+</html>

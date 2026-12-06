@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Medicine Reminder - Predict AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#162032,#0a1220);min-height:100vh;color:#fff;padding:16px 16px 100px}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{width:40px;height:40px;background:rgba(255,255,255,.08);border:1px solid #2a3650;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-size:18px;flex-shrink:0}
+.brand{line-height:1.1}
+.brand-main{font-size:23px;font-weight:800;background:linear-gradient(90deg,#6bb6ff,#2f80ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:9px;color:#5a6b8a;letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;margin-left:2px}
+.hero{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:130px;height:130px;background:rgba(47,128,255,.12);border-radius:50%;right:-30px;top:-40px}
+.hero h1{font-size:22px;line-height:1.3;position:relative;z-index:2}
+.hero h1 span{background:linear-gradient(90deg,#6bb6ff,#2f80ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:12.5px;color:#aab9d3;margin-top:8px;line-height:1.6;position:relative;z-index:2}
+.form{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:18px;padding:16px;margin-top:14px}
+.form label{font-size:11px;font-weight:600;color:#c2d1e8;letter-spacing:.4px;display:flex;align-items:center;gap:6px}
+.form input,.form select{width:100%;padding:12px 13px;background:#2d3a55;border:1px solid #3a4a6b;border-radius:10px;margin:7px 0 13px;outline:none;font-size:13px;font-weight:500;color:#fff;font-family:'Poppins',sans-serif}
+.form input::placeholder{color:#8a9bb5}
+.form select option{background:#1c2740;color:#fff}
+.form input[type="time"]{color-scheme:dark}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.btn{width:100%;background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.sec{margin:20px 0 4px;display:flex;justify-content:space-between;align-items:center}
+.sec h3{font-size:15px}
+.sec span{font-size:12px;color:#6bb6ff;font-weight:600}
+.card{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:16px;padding:15px;margin-top:12px;display:flex;gap:13px;align-items:center}
+.time{width:58px;height:58px;background:rgba(47,128,255,.15);border:1px solid #2a3650;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.time b{font-size:13px;color:#fff}
+.time span{font-size:9.5px;color:#8a9bb5;font-weight:600;margin-top:2px}
+.card h4{font-size:14.5px}
+.card p{font-size:12px;color:#8a9bb5;margin-top:3px}
+.del{margin-left:auto;color:#ff6b6b;font-weight:700;border:none;background:none;font-size:18px;cursor:pointer;padding:4px}
+.toggle{width:44px;height:24px;background:#2f80ff;border-radius:20px;position:relative;flex-shrink:0;cursor:pointer;transition:.2s}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;right:3px;transition:.2s}
+.toggle.off{background:#3a4a6b}
+.toggle.off::after{right:auto;left:3px}
+.empty{color:#8a9bb5;font-size:13px;margin-top:12px;line-height:1.6;background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:14px;padding:16px;text-align:center}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,14,24,.96);backdrop-filter:blur(16px);border-top:1px solid #1e2436;display:flex;justify-content:space-around;padding:8px 0 12px;z-index:9999}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#5a6b8a;font-size:9.5px;font-weight:500;flex:1}
+.nav-item svg{width:22px;height:22px;stroke:#5a6b8a}
+.nav-item.active{color:#3a7bff}.nav-item.active svg{stroke:#3a7bff}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/home" class="back">←</a>
+  <div class="brand"><div class="brand-main">⌬ Predict AI</div><div class="brand-sub">smart disease system</div></div>
+</div>
+
+<div class="hero">
+  <h1>Take your medicine<br><span>on time, every time.</span></h1>
+  <p>Set reminder once. App will remind you daily at the right time.</p>
+</div>
+
+<div class="form">
+  <label>MEDICINE NAME</label>
+  <input id="mName" placeholder="e.g. Paracetamol 650">
+  <div class="row">
+    <div><label>DOSE</label><input id="mDose" placeholder="1 Tablet"></div>
+    <div><label>TIME</label><input id="mTime" type="time" value="09:00"></div>
+  </div>
+  <label>FOR WHOM</label>
+  <select id="mFor"><option>Me</option><option>Mother</option><option>Father</option><option>Other Family Member</option></select>
+  <label>DAYS</label>
+  <select id="mDays"><option>Every Day</option><option>Morning Only</option><option>Morning + Night</option><option>For 7 Days</option><option>For 30 Days</option></select>
+  <button class="btn" onclick="addReminder()">+ Add Reminder</button>
+</div>
+
+<div class="sec"><h3>Today's Schedule</h3><span id="count"></span></div>
+<div id="list"></div>
+
+<div class="bottom-nav">
+  <a href="/home" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="/emergency" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Emergency</span></a>
+  <a href="/doctor_ai" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 8V6M12 18v-2M8 12H6M18 12h-2"/></svg><span>Doctor AI</span></a>
+  <a href="/my-profile" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+</div>
+
+<script>
+let reminders = JSON.parse(localStorage.getItem('med_reminders')||'[]');
+function render(){
+  let h='';
+  if(reminders.length==0){
+    h='<div class="empty">No reminders yet.<br>Add your first medicine above.</div>';
+  }
+  reminders.forEach((r,i)=>{
+    h+=`<div class="card"><div class="time"><b>${r.time}</b><span>${r.for}</span></div><div style="flex:1"><h4>${r.name}</h4><p>${r.dose} • ${r.days}</p></div><div class="toggle" onclick="toggleDose(this)"></div><button class="del" onclick="delRem(${i})">×</button></div>`;
+  });
+  document.getElementById('list').innerHTML=h;
+  document.getElementById('count').innerText = reminders.length ? reminders.length + ' Active' : '';
+}
+function addReminder(){
+  let n=document.getElementById('mName').value, d=document.getElementById('mDose').value||'1 Tablet', t=document.getElementById('mTime').value, f=document.getElementById('mFor').value, dy=document.getElementById('mDays').value;
+  if(!n){alert('Please enter medicine name');return;}
+  reminders.push({name:n,dose:d,time:t,for:f,days:dy});
+  localStorage.setItem('med_reminders',JSON.stringify(reminders));
+  document.getElementById('mName').value='';
+  render();
+  if(window.Notification && Notification.permission!=='granted') Notification.requestPermission();
+  alert('Reminder Added: '+n+' at '+t);
+}
+function delRem(i){
+  reminders.splice(i,1);
+  localStorage.setItem('med_reminders',JSON.stringify(reminders));
+  render();
+}
+function toggleDose(el){ el.classList.toggle('off'); }
+render();
+setInterval(()=>{
+  let now=new Date();
+  let cur=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  reminders.forEach(r=>{
+    if(r.time===cur && window.Notification && Notification.permission==='granted'){
+      new Notification('Medicine Time - '+r.name, {body: r.dose+' for '+r.for});
+    }
+  });
+}, 30000);
+</script>
+</body>
+</html>

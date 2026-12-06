@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Medicine Info - Predict AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0a1220">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1220;--bg2:#121a2b;--card:#1c2740;--card2:#121a2b;--input:#2d3a55;--border:#2a3650;--border2:#3a4a6b;--text:#fff;--text2:#aab9d3;--text3:#8a9bb5;--text4:#5a6b8a;--chip:rgba(255,255,255,.06);--nav:rgba(11,14,24,.96)}
+[data-theme="light"]{--bg:#f2f5f9;--bg2:#fff;--card:#fff;--card2:#f8fafc;--input:#eef2f7;--border:#dbe3ee;--border2:#cbd5e1;--text:#0f172a;--text2:#475569;--text3:#64748b;--text4:#94a3b8;--chip:#eef2f7;--nav:rgba(255,255,255,.96)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);min-height:100vh;color:var(--text);padding:16px 16px 100px}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{width:40px;height:40px;background:var(--chip);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text);font-size:18px;flex-shrink:0}
+.brand{line-height:1.1;flex:1}
+.brand-main{font-size:23px;font-weight:800;background:linear-gradient(90deg,#6bb6ff,#2f80ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:9px;color:var(--text4);letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;margin-left:2px}
+.theme-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer}
+.search-box{background:var(--input);border:1px solid var(--border2);border-radius:12px;padding:12px 13px;display:flex;gap:10px;align-items:center}
+.search-box input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:13.5px;font-weight:500}
+.search-box input::placeholder{color:var(--text3)}
+.search-btn{background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border:none;padding:10px 16px;border-radius:10px;font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.scan-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.scan-card h3{font-size:15px}
+.scan-card p{font-size:11.5px;color:var(--text3);margin-top:4px}
+.cam-btn{background:var(--text);color:var(--bg);border:none;padding:10px 14px;border-radius:10px;font-weight:700;font-size:12px;white-space:nowrap;cursor:pointer}
+.chips{display:flex;gap:9px;overflow-x:auto;margin-top:14px;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:9px 14px;white-space:nowrap;color:var(--text2);font-size:12.5px;font-weight:500;cursor:pointer}
+.chip.active{background:linear-gradient(90deg,#6bb6ff,#2f80ff);border-color:#2f80ff;color:#fff}
+.result{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-top:16px;display:none}
+.result.show{display:block}
+.result h2{font-size:18px}
+.tag{display:inline-block;background:rgba(47,128,255,.15);border:1px solid var(--border);color:#6bb6ff;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;margin-top:8px}
+.info-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;gap:12px}
+.info-row:last-child{border-bottom:none}
+.info-row span:first-child{color:var(--text3)}
+.info-row span:last-child{text-align:right;font-weight:500}
+.ai-box{background:rgba(47,128,255,.08);border:1px solid var(--border);border-radius:12px;padding:13px;margin-top:12px;font-size:12.5px;line-height:1.7;color:var(--text2);white-space:pre-line}
+.warn{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:12px;margin-top:12px;font-size:11.5px;line-height:1.6;color:#f59e0b}
+.sec-title{font-size:14px;font-weight:700;margin:16px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.sec-title span{font-size:11px;color:#2f80ff;font-weight:600}
+.price-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:13px;margin-top:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.price-card.selected{border:2px solid #2f80ff;background:rgba(47,128,255,.08)}
+.price-card.out{opacity:.55;cursor:not-allowed}
+.price-left{flex:1}
+.price-left b{font-size:13.5px}
+.price-left p{font-size:11.5px;color:var(--text3);margin-top:3px;line-height:1.5}
+.price-right{text-align:right;flex-shrink:0}
+.price-right b{font-size:16px;color:#22c55e}
+.price-right s{font-size:11px;color:var(--text3);display:block}
+.price-right span{font-size:10px;background:#22c55e;color:#fff;padding:2px 6px;border-radius:10px;font-weight:600}
+.radio{width:20px;height:20px;accent-color:#2f80ff;flex-shrink:0}
+.qty-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+.qty-btn{width:36px;height:36px;border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:10px;font-size:18px;cursor:pointer}
+.qty-val{font-size:15px;font-weight:700;min-width:30px;text-align:center}
+.order-btn{width:100%;background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;margin-top:14px}
+.cart-btn{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:12px;border-radius:12px;font-weight:600;font-size:13px;cursor:pointer;margin-top:9px}
+.store-row{display:flex;gap:9px;margin-top:10px}
+.store-row select{flex:1;padding:11px;background:var(--input);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-size:12.5px;outline:none}
+.cart-box{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:15px;margin-top:16px;display:none}
+.cart-box.show{display:block}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:10px}
+.cart-item:last-child{border-bottom:none}
+.cart-item button{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#ff6b6b;padding:5px 10px;border-radius:8px;font-size:11px;cursor:pointer}
+.total-row{display:flex;justify-content:space-between;font-weight:700;margin-top:12px;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10000}
+.modal.show{display:flex}
+.modal-box{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px;max-height:85vh;overflow-y:auto}
+.modal-box h3{font-size:17px;margin-bottom:14px}
+.modal-box label{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.4px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;background:var(--input);border:1px solid var(--border2);border-radius:10px;color:var(--text);margin:7px 0 13px;outline:none;font-size:13px;font-family:'Poppins',sans-serif}
+.modal-box input::placeholder,.modal-box textarea::placeholder{color:var(--text3)}
+.pay-opt{display:flex;gap:9px;margin:7px 0 13px}
+.pay-opt button{flex:1;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}
+.pay-opt button.active{background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border-color:#2f80ff}
+.close-x{float:right;font-size:20px;cursor:pointer;color:var(--text3)}
+.success{background:#dcfce7;border:1px solid #22c55e;border-radius:12px;padding:14px;margin-top:12px;color:#166534;font-size:13px;line-height:1.6;display:none}
+.success.show{display:block}
+.loader{display:none;text-align:center;padding:20px;color:var(--text3);font-size:13px}
+.loader.show{display:block}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top:3px solid #2f80ff;border-radius:50%;margin:0 auto 10px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 12px;z-index:9999}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--text4);font-size:9.5px;font-weight:500;flex:1}
+.nav-item svg{width:22px;height:22px;stroke:var(--text4)}
+.nav-item.active{color:#3a7bff}.nav-item.active svg{stroke:#3a7bff}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/home" class="back">←</a>
+  <div class="brand"><div class="brand-main">Predict AI</div><div class="brand-sub">smart disease system</div></div>
+  <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">Light</button>
+</div>
+
+<div style="margin-bottom:14px">
+  <h2 style="font-size:19px">Medicine Info</h2>
+  <p style="font-size:12px;color:var(--text3);margin-top:2px">Search, Compare Price, Order by Your Budget</p>
+</div>
+
+<div class="search-box">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a9bb5" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21L16.5 16.5"/></svg>
+  <input id="medSearch" placeholder="Search medicine... e.g. Dolo 650, Crocin" onkeyup="if(event.key==='Enter') searchMedicine()">
+  <button class="search-btn" onclick="searchMedicine()">Search</button>
+</div>
+
+<div class="scan-card">
+  <div><h3>Scan Medicine Strip</h3><p>Take photo, AI will read name</p></div>
+  <button class="cam-btn" onclick="document.getElementById('medCam').click()">Open Camera</button>
+</div>
+<input type="file" id="medCam" accept="image/*" capture="environment" style="display:none" onchange="scanImage(this)">
+
+<div class="chips">
+  <div class="chip active" onclick="quickSearch('Dolo 650',this)">Dolo 650</div>
+  <div class="chip" onclick="quickSearch('Paracetamol',this)">Paracetamol</div>
+  <div class="chip" onclick="quickSearch('Azithromycin',this)">Azithromycin</div>
+  <div class="chip" onclick="quickSearch('Vitamin C',this)">Vitamin C</div>
+  <div class="chip" onclick="quickSearch('Crocin',this)">Crocin</div>
+</div>
+
+<div class="loader" id="loader"><div class="spinner"></div>AI is searching medicine info...</div>
+
+<div class="result" id="resultBox">
+  <h2 id="medName">Dolo 650</h2>
+  <span class="tag" id="medSalt">Paracetamol 650mg</span>
+  <div id="medDetails" style="margin-top:10px"></div>
+  <div class="ai-box" id="aiText"></div>
+  <div class="sec-title">Compare Price <span>Choose by Budget</span></div>
+  <div id="priceList"></div>
+  <div class="qty-row">
+    <span style="font-size:13px;font-weight:600">Quantity:</span>
+    <button class="qty-btn" onclick="changeQty(-1)">-</button>
+    <span class="qty-val" id="qtyVal">1</span>
+    <button class="qty-btn" onclick="changeQty(1)">+</button>
+    <span style="font-size:12px;color:var(--text3)" id="qtyInfo"></span>
+  </div>
+  <div class="store-row">
+    <select id="storeSelect">
+      <option>Apollo Pharmacy - Nagpur</option>
+      <option>MedPlus - Nagpur</option>
+      <option>Local Medical - Nagpur</option>
+      <option>1mg Partner Store</option>
+    </select>
+    <select id="deliverySelect">
+      <option>Standard - 2-3 Days - Free</option>
+      <option>Express - Same Day - Rs. 40</option>
+      <option>Urgent - 2 Hours - Rs. 80</option>
+    </select>
+  </div>
+  <button class="order-btn" onclick="addToCart()">Add to Cart</button>
+  <button class="cart-btn" onclick="buyNow()">Buy Now</button>
+  <div class="warn"><b>Disclaimer:</b> This is AI info only, not a prescription. Doctor se consult kiye bina dose change mat karo.</div>
+</div>
+
+<div class="cart-box" id="cartBox">
+  <div class="sec-title">Your Cart <span id="cartCount"></span></div>
+  <div id="cartItems"></div>
+  <div class="total-row"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
+  <button class="order-btn" onclick="openCheckout()">Proceed to Checkout</button>
+  <button class="cart-btn" onclick="clearCart()">Clear Cart</button>
+  <div class="success" id="orderSuccess"></div>
+</div>
+
+<div class="cart-box" id="ordersBox" style="display:none">
+  <div class="sec-title">My Orders <span>Live Tracking</span></div>
+  <div id="ordersList"></div>
+</div>
+
+<div class="bottom-nav">
+  <a href="/home" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="/emergency" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Emergency</span></a>
+  <a href="/doctor_ai" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 8V6M12 18v-2M8 12H6M18 12h-2"/></svg><span>Doctor AI</span></a>
+  <a href="/my-profile" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+</div>
+
+<div class="modal" id="checkoutModal">
+  <div class="modal-box">
+    <span class="close-x" onclick="closeCheckout()">x</span>
+    <h3>Checkout</h3>
+    <label>YOUR NAME</label>
+    <input id="custName" placeholder="Full Name">
+    <label>PHONE</label>
+    <input id="custPhone" placeholder="10-digit Mobile">
+    <label>DELIVERY ADDRESS</label>
+    <textarea id="custAddress" rows="2" placeholder="House No, Area, City, Pincode - Nagpur"></textarea>
+    <label>PAYMENT METHOD</label>
+    <div class="pay-opt">
+      <button id="payCOD" class="active" onclick="setPay('COD',this)">Cash on Delivery</button>
+      <button id="payUPI" onclick="setPay('UPI',this)">UPI</button>
+      <button id="payCard" onclick="setPay('Card',this)">Card</button>
+    </div>
+    <div id="upiBox" style="display:none"><label>UPI ID</label><input id="upiId" placeholder="name@okpay"></div>
+    <div style="display:flex;justify-content:space-between;font-weight:700;margin:8px 0 14px"><span>Payable</span><span id="checkoutTotal">Rs. 0</span></div>
+    <button class="order-btn" onclick="placeOrder()">Place Order</button>
+    <p style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6">Demo Mode: Order Local me save hoga. Baad me ye API se Real Pharmacy se connect hoga.</p>
+  </div>
+</div>
+
+<script>
+function initTheme(){ let s = localStorage.getItem('app_theme') || 'dark'; document.documentElement.setAttribute('data-theme', s); document.getElementById('themeBtn').innerText = s==='dark' ? 'Light' : 'Dark'; }
+function toggleTheme(){ let c = document.documentElement.getAttribute('data-theme') || 'dark'; let n = c==='dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); localStorage.setItem('app_theme', n); document.getElementById('themeBtn').innerText = n==='dark' ? 'Light' : 'Dark'; }
+initTheme();
+
+const localDB = {
+  "dolo 650": {salt:"Paracetamol 650mg", use:"Fever, Headache, Body Pain", dose:"1 tablet after food, max 3 per day", side:"Nausea, Stomach pain (rare)", price:30, options:[
+    {label:"Dolo 650 - Branded", brand:"Micro Labs", pack:"15 Tablets", mrp:32, price:30, save:"6% OFF", stock:true},
+    {label:"Paracetamol 650 - Generic", brand:"Generic", pack:"15 Tablets", mrp:28, price:12, save:"57% OFF", stock:true},
+    {label:"Calpol 650 - Premium", brand:"GSK", pack:"15 Tablets", mrp:38, price:35, save:"8% OFF", stock:false}
+  ]},
+  "paracetamol": {salt:"Paracetamol 500mg", use:"Fever, Pain Relief", dose:"1 tablet every 6 hours", side:"Liver damage if overdose", price:20, options:[
+    {label:"Paracetamol 500 - Branded", brand:"GSK", pack:"10 Tablets", mrp:22, price:20, save:"9% OFF", stock:true},
+    {label:"Paracetamol 500 - Generic", brand:"Generic", pack:"10 Tablets", mrp:18, price:8, save:"55% OFF", stock:true}
+  ]},
+  "crocin": {salt:"Paracetamol 650mg", use:"Fever, Headache", dose:"1 tablet after food", side:"Safe, rare allergy", price:32, options:[
+    {label:"Crocin 650 - Branded", brand:"GSK", pack:"15 Tablets", mrp:35, price:32, save:"9% OFF", stock:true},
+    {label:"Paracetamol 650 - Generic", brand:"Generic", pack:"15 Tablets", mrp:28, price:12, save:"57% OFF", stock:true}
+  ]},
+  "azithromycin": {salt:"Azithromycin 500mg", use:"Bacterial Infection, Throat, Cough", dose:"1 tablet daily for 3 days", side:"Stomach upset, Diarrhea", price:120, options:[
+    {label:"Azithral 500 - Branded", brand:"Alembic", pack:"5 Tablets", mrp:130, price:120, save:"8% OFF", stock:true},
+    {label:"Azithromycin 500 - Generic", brand:"Generic", pack:"5 Tablets", mrp:110, price:55, save:"50% OFF", stock:true}
+  ]},
+  "vitamin c": {salt:"Ascorbic Acid 500mg", use:"Immunity, Skin, Cold", dose:"1 tablet daily after food", side:"Acidity if empty stomach", price:60, options:[
+    {label:"Limcee 500 - Branded", brand:"Abbott", pack:"15 Tablets", mrp:65, price:60, save:"8% OFF", stock:true},
+    {label:"Vitamin C 500 - Generic", brand:"Generic", pack:"15 Tablets", mrp:45, price:25, save:"44% OFF", stock:true}
+  ]}
+};
+
+let currentMed = null;
+let currentOptions = [];
+let selectedOption = 0;
+let qty = 1;
+let cart = JSON.parse(localStorage.getItem('med_cart') || '[]');
+let orders = JSON.parse(localStorage.getItem('med_orders') || '[]');
+let payMethod = 'COD';
+
+function quickSearch(name, el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('medSearch').value = name;
+  searchMedicine();
+}
+async function searchMedicine(){
+  let q = document.getElementById('medSearch').value.trim();
+  if(!q){ alert('Please type medicine name'); return; }
+  let loader = document.getElementById('loader');
+  let box = document.getElementById('resultBox');
+  loader.classList.add('show'); box.classList.remove('show');
+  try{
+    let res = await fetch('/api/medicine_info', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({medicine: q})});
+    let data = await res.json();
+    if(data && data.success){
+      currentMed = q;
+      currentOptions = data.options || makeOptions(q, data.price || 30);
+      selectedOption = 0; qty = 1;
+      showResult(q, data);
+      loader.classList.remove('show');
+      return;
+    }
+    throw new Error('AI fail');
+  }catch(e){
+    let key = q.toLowerCase();
+    let info = localDB[key] || {salt:q, use:"Pain, Fever, General Use", dose:"Doctor ki salah se lein", side:"Read strip carefully", price:30, options: makeOptions(q, 30)};
+    currentMed = q;
+    currentOptions = info.options;
+    selectedOption = 0; qty = 1;
+    showResult(q, {salt: info.salt, use: info.use, dose: info.dose, side: info.side, price: "Rs. " + info.price, ai_text: "Offline Info: " + q + " - " + info.use + ". Full AI info ke liye API Key lagao."});
+  }
+  loader.classList.remove('show');
+}
+function makeOptions(name, basePrice){
+  return [
+    {label: name + " - Branded", brand:"Branded", pack:"15 Tablets", mrp: basePrice + 5, price: basePrice, save:"10% OFF", stock:true},
+    {label: name + " - Generic", brand:"Generic", pack:"15 Tablets", mrp: basePrice, price: Math.round(basePrice * 0.4), save:"60% OFF", stock:true}
+  ];
+}
+function showResult(name, d){
+  document.getElementById('medName').innerText = name.charAt(0).toUpperCase() + name.slice(1);
+  document.getElementById('medSalt').innerText = d.salt || name;
+  document.getElementById('medDetails').innerHTML = `
+    <div class="info-row"><span>Use For</span><span>${d.use || '-'}</span></div>
+    <div class="info-row"><span>Dose</span><span>${d.dose || '-'}</span></div>
+    <div class="info-row"><span>Side Effects</span><span>${d.side || '-'}</span></div>
+    <div class="info-row"><span>Best Price</span><span>Rs. ${currentOptions[0] ? currentOptions[0].price : '-'}</span></div>
+  `;
+  document.getElementById('aiText').innerText = d.ai_text || '';
+  renderPriceList();
+  updateQtyUI();
+  document.getElementById('resultBox').classList.add('show');
+  document.getElementById('resultBox').scrollIntoView({behavior:'smooth'});
+  renderCart(); renderOrders();
+}
+function renderPriceList(){
+  let h = '';
+  currentOptions.forEach((o,i)=>{
+    let out = o.stock === false;
+    h += `<div class="price-card ${i===selectedOption ? 'selected' : ''} ${out ? 'out' : ''}" onclick="selectOption(${i})">
+      <input type="radio" class="radio" ${i===selectedOption ? 'checked' : ''} ${out ? 'disabled' : ''} onclick="event.stopPropagation();selectOption(${i})">
+      <div class="price-left"><b>${o.label}</b><p>${o.brand} | ${o.pack} | ${out ? '<span style="color:#ff6b6b;font-weight:700">Out of Stock</span>' : '<span style="color:#22c55e;font-weight:600">In Stock</span>'}</p></div>
+      <div class="price-right"><s>Rs. ${o.mrp}</s><b>Rs. ${o.price}</b><span>${o.save}</span></div>
+    </div>`;
+  });
+  document.getElementById('priceList').innerHTML = h;
+}
+function selectOption(i){
+  if(currentOptions[i] && currentOptions[i].stock === false){ alert('Ye option Out of Stock hai, dusra choose karo'); return; }
+  selectedOption = i; renderPriceList(); updateQtyUI();
+}
+function changeQty(d){ qty = Math.max(1, Math.min(10, qty + d)); updateQtyUI(); }
+function updateQtyUI(){
+  document.getElementById('qtyVal').innerText = qty;
+  if(currentOptions[selectedOption]){
+    let p = currentOptions[selectedOption].price * qty;
+    document.getElementById('qtyInfo').innerText = `= Rs. ${p} Total`;
+  }
+}
+function addToCart(){
+  if(!currentMed) return;
+  let opt = currentOptions[selectedOption];
+  if(opt.stock === false){ alert('Out of Stock hai, dusra option lo'); return; }
+  let existing = cart.find(c => c.label === opt.label);
+  if(existing){ existing.qty += qty; }
+  else { cart.push({name: currentMed, label: opt.label, price: opt.price, qty: qty, store: document.getElementById('storeSelect').value, delivery: document.getElementById('deliverySelect').value}); }
+  localStorage.setItem('med_cart', JSON.stringify(cart));
+  renderCart();
+  alert('Added to Cart: ' + opt.label + ' x ' + qty);
+  document.getElementById('cartBox').scrollIntoView({behavior:'smooth'});
+}
+function buyNow(){ addToCart(); openCheckout(); }
+function renderCart(){
+  let box = document.getElementById('cartBox');
+  if(cart.length===0){ box.classList.remove('show'); return; }
+  box.classList.add('show');
+  document.getElementById('cartCount').innerText = cart.length + ' items';
+  let h = '';
+  let total = 0;
+  cart.forEach((c,i)=>{
+    let t = c.price * c.qty; total += t;
+    h += `<div class="cart-item"><div><b>${c.label}</b><br><span style="color:var(--text3);font-size:11px">${c.store} | Qty: ${c.qty}</span></div><div style="text-align:right"><b>Rs. ${t}</b><br><button onclick="removeCart(${i})">Remove</button></div></div>`;
+  });
+  document.getElementById('cartItems').innerHTML = h;
+  document.getElementById('cartTotal').innerText = 'Rs. ' + total;
+}
+function removeCart(i){ cart.splice(i,1); localStorage.setItem('med_cart', JSON.stringify(cart)); renderCart(); }
+function clearCart(){ cart = []; localStorage.setItem('med_cart', JSON.stringify(cart)); renderCart(); }
+function openCheckout(){
+  if(cart.length===0){ alert('Cart is empty'); return; }
+  let total = cart.reduce((s,c)=> s + c.price*c.qty, 0);
+  document.getElementById('checkoutTotal').innerText = 'Rs. ' + total;
+  document.getElementById('checkoutModal').classList.add('show');
+}
+function closeCheckout(){ document.getElementById('checkoutModal').classList.remove('show'); }
+function setPay(m, el){
+  payMethod = m;
+  document.querySelectorAll('.pay-opt button').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('upiBox').style.display = m==='UPI' ? 'block' : 'none';
+}
+async function placeOrder(){
+  let name = document.getElementById('custName').value.trim();
+  let phone = document.getElementById('custPhone').value.trim();
+  let addr = document.getElementById('custAddress').value.trim();
+  if(!name || !phone || !addr){ alert('Please fill Name, Phone and Address'); return; }
+  if(phone.length < 10){ alert('Enter valid 10-digit phone'); return; }
+  // STOCK CHECK - Real API baad me
+  try{
+    let stockRes = await fetch('/api/check_stock', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({items: cart})});
+    let stockData = await stockRes.json();
+    if(stockData && !stockData.success){
+      alert('Out of Stock: ' + (stockData.out_of_stock || []).join(', ') + ' - Dusra option choose karo');
+      return;
+    }
+  }catch(e){ }
+  let total = cart.reduce((s,c)=> s + c.price*c.qty, 0);
+  let storeName = cart[0] ? cart[0].store : document.getElementById('storeSelect').value;
+  let order = {id: 'ORD' + Date.now().toString().slice(-6), name, phone, address: addr, pay: payMethod, items: [...cart], total, store: storeName, date: new Date().toLocaleString('en-IN'), status: 'Placed', eta: '2-3 Days'};
+  try{
+    let res = await fetch('/api/place_order', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(order)});
+    let data = await res.json();
+    if(data && data.order_id){ order.id = data.order_id; }
+    if(data && data.status){ order.status = data.status; }
+  }catch(e){ }
+  orders.unshift(order);
+  localStorage.setItem('med_orders', JSON.stringify(orders));
+  cart = []; localStorage.setItem('med_cart', JSON.stringify(cart));
+  renderCart(); renderOrders(); closeCheckout();
+  let s = document.getElementById('orderSuccess');
+  s.innerText = `Order Placed Successfully! Order ID: ${order.id} | Total: Rs. ${order.total} | Payment: ${order.pay} | Store: ${order.store} | Status: ${order.status}`;
+  s.classList.add('show');
+  document.getElementById('cartBox').scrollIntoView({behavior:'smooth'});
+}
+function renderOrders(){
+  let box = document.getElementById('ordersBox');
+  if(orders.length===0){ box.style.display='none'; return; }
+  box.style.display='block'; box.classList.add('show');
+  let h = '';
+  orders.forEach((o, idx)=>{
+    let steps = ['Placed','Confirmed','Packed','Out for Delivery','Delivered'];
+    let cur = steps.indexOf(o.status);
+    let timeline = '';
+    if(o.status === 'Out of Stock'){
+      timeline = `<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#ff6b6b;padding:9px 11px;border-radius:10px;font-size:12px;margin-top:9px"><b>Out of Stock</b> - Ye dawaai is store me khatam hai. Dusra store try karo ya Generic lo.</div>`;
+    } else if(o.status === 'Cancelled'){
+      timeline = `<div style="background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#ff6b6b;padding:9px 11px;border-radius:10px;font-size:12px;margin-top:9px"><b>Cancelled</b></div>`;
+    } else {
+      timeline = `<div style="display:flex;gap:4px;margin-top:10px">` + steps.map((s,i)=>{
+        let done = i <= cur;
+        return `<div style="flex:1;text-align:center"><div style="height:6px;border-radius:10px;background:${done ? '#22c55e' : 'var(--border)'}"></div><div style="font-size:9.5px;margin-top:5px;color:${done ? '#22c55e' : 'var(--text3)'};font-weight:${done ? '700' : '400'}">${s}</div></div>`;
+      }).join('') + `</div>`;
+    }
+    h += `<div style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;font-size:12.5px;line-height:1.7">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${o.id}</b><span style="background:${o.status==='Delivered' ? '#22c55e' : o.status==='Out of Stock' || o.status==='Cancelled' ? '#ef4444' : '#2f80ff'};color:#fff;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap">${o.status}</span></div>
+      <span style="color:var(--text3)">${o.items.map(i=> i.label + ' x' + i.qty).join(', ')}<br>Total: Rs. ${o.total} | ${o.date} | ${o.pay} | ${o.store || ''}</span>
+      ${timeline}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button onclick="refreshOrderStatus(${idx})" style="flex:1;background:var(--input);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer">Refresh Status</button>
+        ${o.status !== 'Delivered' && o.status !== 'Cancelled' && o.status !== 'Out of Stock' ? `<button onclick="cancelOrder(${idx})" style="flex:1;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#ff6b6b;padding:9px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer">Cancel Order</button>` : ''}
+      </div>
+      ${o.eta ? `<div style="font-size:11.5px;color:#22c55e;margin-top:8px;font-weight:600">Estimated Delivery: ${o.eta}</div>` : ''}
+    </div>`;
+  });
+  document.getElementById('ordersList').innerHTML = h;
+}
+async function refreshOrderStatus(idx){
+  let o = orders[idx];
+  try{
+    let res = await fetch('/api/order_status/' + o.id);
+    let data = await res.json();
+    if(data && data.success && data.status){
+      o.status = data.status;
+      if(data.eta) o.eta = data.eta;
+      localStorage.setItem('med_orders', JSON.stringify(orders));
+      renderOrders();
+      return;
+    }
+    throw new Error('Demo');
+  }catch(e){
+    let steps = ['Placed','Confirmed','Packed','Out for Delivery','Delivered'];
+    let cur = steps.indexOf(o.status);
+    if(cur < steps.length - 1){
+      o.status = steps[cur + 1];
+      if(o.status === 'Out for Delivery') o.eta = 'Today, 6 PM';
+      if(o.status === 'Delivered') o.eta = 'Delivered';
+      localStorage.setItem('med_orders', JSON.stringify(orders));
+      renderOrders();
+      alert('Status Updated: ' + o.status);
+    } else { alert('Order Already Delivered'); }
+  }
+}
+function cancelOrder(idx){
+  if(!confirm('Cancel this order?')) return;
+  orders[idx].status = 'Cancelled';
+  localStorage.setItem('med_orders', JSON.stringify(orders));
+  renderOrders();
+}
+function scanImage(input){
+  if(input.files && input.files[0]){
+    alert('Photo captured: ' + input.files[0].name + '\nAI will read name soon. Abhi manual name type karo.');
+    document.getElementById('medSearch').focus();
+  }
+}
+renderCart(); renderOrders();
+</script>
+</body>
+</html>

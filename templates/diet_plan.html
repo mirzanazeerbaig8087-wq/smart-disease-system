@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Personal Diet Plan - Predict AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0a1220">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top,#162032,#0a1220);min-height:100vh;color:#fff;padding:16px 16px 100px}
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{width:40px;height:40px;background:rgba(255,255,255,.08);border:1px solid #2a3650;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-size:18px;flex-shrink:0}
+.brand{line-height:1.1}
+.brand-main{font-size:23px;font-weight:800;background:linear-gradient(90deg,#6bb6ff,#2f80ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-sub{font-size:9px;color:#5a6b8a;letter-spacing:1.2px;text-transform:uppercase;margin-top:2px;margin-left:2px}
+.page-title{margin-bottom:14px}
+.page-title h2{font-size:19px}
+.page-title p{font-size:12px;color:#8a9bb5;margin-top:2px}
+.hero{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:18px;padding:20px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;width:130px;height:130px;background:rgba(47,128,255,.12);border-radius:50%;right:-30px;top:-40px}
+.hero h1{font-size:21px;line-height:1.3;position:relative;z-index:2}
+.hero h1 span{background:linear-gradient(90deg,#6bb6ff,#2f80ff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:12.5px;color:#aab9d3;margin-top:8px;line-height:1.6;position:relative;z-index:2}
+.form{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:18px;padding:16px;margin-top:14px}
+.form label{font-size:11px;font-weight:600;color:#c2d1e8;letter-spacing:.4px;display:block}
+.form input,.form select{width:100%;padding:12px 13px;background:#2d3a55;border:1px solid #3a4a6b;border-radius:10px;margin:7px 0 13px;outline:none;font-size:13px;font-weight:500;color:#fff;font-family:'Poppins',sans-serif}
+.form input::placeholder{color:#8a9bb5}
+.form select option{background:#1c2740;color:#fff}
+.condition-wrap{position:relative;margin:7px 0 13px}
+.condition-wrap input{margin:0}
+.suggest-box{background:#2d3a55;border:1px solid #3a4a6b;border-top:none;border-radius:0 0 10px 10px;max-height:160px;overflow-y:auto;display:none;position:absolute;left:0;right:0;z-index:10}
+.suggest-box.show{display:block}
+.suggest-item{padding:11px 13px;font-size:13px;cursor:pointer;border-bottom:1px solid #3a4a6b;color:#c2d1e8}
+.suggest-item:last-child{border-bottom:none}
+.suggest-item:active{background:#3a4a6b}
+.quick-chips{display:flex;gap:8px;flex-wrap:wrap;margin:-5px 0 13px}
+.quick-chips span{background:rgba(255,255,255,.06);border:1px solid #2a3650;padding:7px 11px;border-radius:20px;font-size:11.5px;color:#c2d1e8;cursor:pointer}
+.quick-chips span.active{background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border-color:#2f80ff}
+.btn{width:100%;background:linear-gradient(90deg,#6bb6ff,#2f80ff);color:#fff;border:none;padding:13px;border-radius:12px;font-weight:600;font-size:14px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6}
+.loader{display:none;text-align:center;padding:20px;color:#8a9bb5;font-size:13px}
+.loader.show{display:block}
+.spinner{width:32px;height:32px;border:3px solid #2a3650;border-top:3px solid #2f80ff;border-radius:50%;margin:0 auto 10px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plan-box{display:none;margin-top:16px}
+.plan-box.show{display:block}
+.plan-head{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:16px;padding:16px}
+.plan-head h3{font-size:16px}
+.plan-head p{font-size:12px;color:#8a9bb5;margin-top:4px}
+.day-card{background:linear-gradient(180deg,#1c2740,#121a2b);border:1px solid #2a3650;border-radius:16px;padding:16px;margin-top:12px}
+.day-card h4{font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.day-card h4 span{font-size:11px;background:rgba(47,128,255,.15);color:#6bb6ff;padding:5px 9px;border-radius:20px}
+.meal{margin-top:11px;display:flex;gap:10px}
+.meal-icon{width:36px;height:36px;background:rgba(47,128,255,.15);border:1px solid #2a3650;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;font-weight:700;color:#6bb6ff;letter-spacing:.5px}
+.meal b{font-size:12.5px}
+.meal p{font-size:12px;color:#aab9d3;line-height:1.6;margin-top:2px}
+.tips{background:rgba(245,158,11,.10);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:13px;margin-top:14px;font-size:12px;line-height:1.7;color:#fbbf24}
+.disclaimer{font-size:11px;color:#5a6b8a;margin-top:12px;line-height:1.6}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,14,24,.96);backdrop-filter:blur(16px);border-top:1px solid #1e2436;display:flex;justify-content:space-around;padding:8px 0 12px;z-index:9999}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#5a6b8a;font-size:9.5px;font-weight:500;flex:1}
+.nav-item svg{width:22px;height:22px;stroke:#5a6b8a}
+.nav-item.active{color:#3a7bff}.nav-item.active svg{stroke:#3a7bff}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/home" class="back">←</a>
+  <div class="brand"><div class="brand-main">Predict AI</div><div class="brand-sub">smart disease system</div></div>
+</div>
+
+<div class="page-title">
+  <h2>Personal Diet Plan</h2>
+  <p>8 Days AI Plan + Reminders</p>
+</div>
+
+<div class="hero">
+  <h1>Your Diet, Made<br><span>For Your Condition.</span></h1>
+  <p>Tell your problem - Hair Fall, Weight Loss, Diabetes, Acne. AI will make 8 days plan for you.</p>
+</div>
+
+<div class="form">
+  <label>WHAT IS YOUR CONDITION?</label>
+  <div class="condition-wrap">
+    <input id="conditionInput" placeholder="Type or select - e.g. Hair Fall, Diabetes, Acne, PCOD..." autocomplete="off" oninput="filterSuggest()" onfocus="showSuggest()" onblur="setTimeout(hideSuggest,200)">
+    <div class="suggest-box" id="suggestBox"></div>
+  </div>
+  <div class="quick-chips" id="quickChips">
+    <span onclick="setCondition('Hair Fall',this)">Hair Fall</span>
+    <span onclick="setCondition('Weight Loss',this)">Weight Loss</span>
+    <span onclick="setCondition('Weight Gain',this)">Weight Gain</span>
+    <span onclick="setCondition('Diabetes',this)">Diabetes</span>
+    <span onclick="setCondition('Acne',this)">Acne</span>
+    <span onclick="setCondition('PCOD',this)">PCOD</span>
+    <span onclick="setCondition('High BP',this)">High BP</span>
+    <span onclick="setCondition('Constipation',this)">Constipation</span>
+  </div>
+
+  <label>YOUR AGE</label>
+  <input id="ageInput" type="number" placeholder="e.g. 22">
+
+  <label>VEG / NON-VEG</label>
+  <select id="dietType"><option>Veg</option><option>Non-Veg</option><option>Eggetarian</option><option>Vegan</option></select>
+
+  <button class="btn" id="genBtn" onclick="generatePlan()">Generate My 8 Days Plan</button>
+</div>
+
+<div class="loader" id="loader"><div class="spinner"></div>AI is creating your 8 Days Diet Plan...</div>
+
+<div class="plan-box" id="planBox">
+  <div class="plan-head">
+    <h3 id="planTitle">Your 8 Days Plan</h3>
+    <p id="planSub">Personalized for your condition</p>
+  </div>
+  <div id="daysList"></div>
+  <div class="tips" id="tipsBox"></div>
+  <div class="disclaimer">Disclaimer: This is general diet information, not medical advice. If you have diabetes, BP, kidney or any serious disease, consult your doctor before following this plan.</div>
+</div>
+
+<div class="bottom-nav">
+  <a href="/home" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+  <a href="/emergency" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Emergency</span></a>
+  <a href="/doctor_ai" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M12 8V6M12 18v-2M8 12H6M18 12h-2"/></svg><span>Doctor AI</span></a>
+  <a href="/my-profile" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></a>
+</div>
+
+<script>
+const allConditions = ["Hair Fall","Weight Loss","Weight Gain","Diabetes","Acne","PCOD","High BP","Low BP","Constipation","Acidity","Thyroid","Anemia","Skin Glow","Muscle Gain","Fever Recovery","Cholesterol","Fatty Liver","Migraine"];
+function setCondition(val, el){
+  document.getElementById('conditionInput').value = val;
+  document.querySelectorAll('.quick-chips span').forEach(s=>s.classList.remove('active'));
+  if(el) el.classList.add('active');
+  hideSuggest();
+}
+function showSuggest(){ filterSuggest(); }
+function hideSuggest(){ document.getElementById('suggestBox').classList.remove('show'); }
+function filterSuggest(){
+  let q = document.getElementById('conditionInput').value.toLowerCase();
+  let box = document.getElementById('suggestBox');
+  let list = allConditions.filter(c => c.toLowerCase().includes(q));
+  if(list.length===0){ box.classList.remove('show'); return; }
+  box.innerHTML = list.map(c => `<div class="suggest-item" onclick="setCondition('${c}',null)">${c}</div>`).join('');
+  box.classList.add('show');
+}
+async function generatePlan(){
+  let cond = document.getElementById('conditionInput').value.trim();
+  let age = document.getElementById('ageInput').value || '22';
+  let diet = document.getElementById('dietType').value;
+  if(!cond){ alert('Please type or select your condition'); return; }
+  let btn = document.getElementById('genBtn');
+  let loader = document.getElementById('loader');
+  btn.disabled = true; btn.innerText = 'Generating...';
+  loader.classList.add('show');
+  document.getElementById('planBox').classList.remove('show');
+  try{
+    let res = await fetch('/api/diet_plan', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({condition: cond, age: age, diet_type: diet})});
+    let data = await res.json();
+    if(data && data.success){
+      renderPlan(cond, age, diet, data);
+      loader.classList.remove('show');
+      btn.disabled = false; btn.innerText = 'Generate My 8 Days Plan';
+      return;
+    }
+    throw new Error('AI fail');
+  }catch(e){
+    let offline = makeOfflinePlan(cond, diet);
+    renderPlan(cond, age, diet, offline);
+  }
+  loader.classList.remove('show');
+  btn.disabled = false; btn.innerText = 'Generate My 8 Days Plan';
+}
+function makeOfflinePlan(cond, diet){
+  let protein = diet === 'Veg' ? 'Paneer / Dal / Curd' : diet === 'Vegan' ? 'Soya / Tofu / Dal' : 'Egg / Chicken / Dal';
+  let days = [];
+  for(let i=1;i<=8;i++){
+    days.push({
+      day: i,
+      breakfast: `Oats with milk + Banana + Almonds (${cond} friendly)`,
+      lunch: `Brown Rice + Dal + Salad + Curd + ${protein}`,
+      snack: `Fruit + Green Tea / Coconut Water`,
+      dinner: `Vegetable Soup + 2 Roti + ${protein} + Salad`
+    });
+  }
+  return {days: days, tips: `For ${cond}: Drink 3 litres water daily. Avoid sugar, fried food and junk food. Sleep 7-8 hours. Walk 30 min daily.`};
+}
+function renderPlan(cond, age, diet, data){
+  document.getElementById('planTitle').innerText = `8 Days Plan for ${cond}`;
+  document.getElementById('planSub').innerText = `Age: ${age} | Diet: ${diet} | Generated by AI`;
+  let h = '';
+  (data.days || []).forEach(d=>{
+    h += `<div class="day-card">
+      <h4>Day ${d.day} <span>Day ${d.day}/8</span></h4>
+      <div class="meal"><div class="meal-icon">AM</div><div><b>Breakfast</b><p>${d.breakfast}</p></div></div>
+      <div class="meal"><div class="meal-icon">PM</div><div><b>Lunch</b><p>${d.lunch}</p></div></div>
+      <div class="meal"><div class="meal-icon">SN</div><div><b>Evening Snack</b><p>${d.snack}</p></div></div>
+      <div class="meal"><div class="meal-icon">DN</div><div><b>Dinner</b><p>${d.dinner}</p></div></div>
+    </div>`;
+  });
+  document.getElementById('daysList').innerHTML = h;
+  document.getElementById('tipsBox').innerText = data.tips || '';
+  document.getElementById('planBox').classList.add('show');
+  document.getElementById('planBox').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

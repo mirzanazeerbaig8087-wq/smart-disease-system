@@ -22,8 +22,6 @@ app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 ALLOWED_EXT = {'png','jpg','jpeg','pdf','webp'}
 
 # ================= DATABASE - NEON =================
-# Vercel me DATABASE_URL aayega Neon Integration se
-# Agar nahi hai to app session pe chalega, crash nahi hoga
 DATABASE_URL = os.getenv('DATABASE_URL') or os.getenv('POSTGRES_URL') or os.getenv('NEON_DATABASE_URL') or ""
 DATABASE_URL = DATABASE_URL.strip().strip('"').strip("'")
 
@@ -57,7 +55,6 @@ def db_execute(query, params=(), fetch=False):
         return None
 
 def save_to_db(table, data_dict):
-    # Generic save - agar table nahi hai to ignore, app nahi rokega
     try:
         cols = ",".join(data_dict.keys())
         vals = ",".join(["%s"]*len(data_dict))
@@ -95,7 +92,7 @@ def clear_loop():
     session.clear()
     return """<script>localStorage.clear();sessionStorage.clear();document.cookie.split(";").forEach(c=>{document.cookie=c.replace(/^ +/,"").replace(/=.*/,"=;expires="+new Date().toUTCString()+";path=/")});alert('Loop Cleared!');window.location.href='/login';</script>"""
 
-# === LOAD DISEASES - diseases.json + symptoms.json DONO SUPPORT ===
+# === LOAD DISEASES ===
 diseases_data={}; all_symptoms=[]
 try:
     for fname in ['diseases.json','symptoms.json','data.json']:
@@ -103,7 +100,6 @@ try:
         if os.path.exists(json_path):
             with open(json_path,'r',encoding='utf-8') as f:
                 tmp=json.load(f)
-            # Agar list hai to dict bana do
             if isinstance(tmp, list):
                 for item in tmp:
                     if isinstance(item, dict):
@@ -131,7 +127,6 @@ def get_field(info, keys, default=""):
     return default
 
 # ================= BODY MAP DATA =================
-# Gender -> Body Part -> Symptoms (PP page ko bhejega)
 BODY_MAP = {
     "male": {
         "head": ["headache","dizziness","fever","blurred vision","sore throat","cold","cough"],
@@ -153,7 +148,18 @@ BODY_MAP = {
     }
 }
 
-# === CORE PAGES - SESSION SAME HAI ===
+def safe_render(template_name, fallback='/home'):
+    try:
+        path = os.path.join(BASE_DIR, 'templates', template_name)
+        if os.path.exists(path): return render_template(template_name)
+        alt = template_name.lower()
+        if os.path.exists(os.path.join(BASE_DIR, 'templates', alt)): return render_template(alt)
+        return f"<h2 style='font-family:sans-serif;text-align:center;margin-top:60px'>{template_name} Coming Soon</h2><p style='text-align:center'><a href='/home'>Back to Home</a></p>"
+    except Exception as e:
+        print(f"safe_render {template_name} error {e}")
+        return redirect(fallback)
+
+# === CORE PAGES - WELCOME -> HOME ===
 @app.route('/')
 def home(): return redirect(url_for('cover_page'))
 @app.route('/cover')
@@ -163,23 +169,38 @@ def cover_page():
 @app.route('/login')
 def login_page():
     if session.get('is_logged_in'):
-        return redirect(url_for('pp_page') if session.get('welcome_shown') else url_for('welcome_page'))
+        return redirect(url_for('home_page') if session.get('welcome_shown') else url_for('welcome_page'))
     return render_template('login.html')
 @app.route('/welcome')
 def welcome_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
-    if session.get('welcome_shown'): return redirect(url_for('pp_page'))
+    if session.get('welcome_shown'): return redirect(url_for('home_page'))
     try: return render_template('welcome.html')
-    except: return redirect(url_for('pp_page'))
+    except: return redirect(url_for('home_page'))
+
+@app.route('/home')
+def home_page():
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
+    try: return render_template('home.html')
+    except Exception as e:
+        print(f"HOME ERROR: {e}")
+        return redirect(url_for('pp_page'))
+
+@app.route('/mark_welcome_done')
+def mark_welcome_done():
+    session['welcome_shown']=True
+    session.permanent=True; session.modified=True
+    return redirect(url_for('home_page'))
+
+@app.route('/logout')
+def logout(): session.clear(); return redirect(url_for('cover_page'))
 
 @app.route('/pp')
 def pp_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
-    # Body Map se aaye hue values session se le lo
     preselected_symptoms = session.pop('bodymap_symptoms', [])
     preselected_gender = session.get('bodymap_gender', session.get('gender',''))
     preselected_part = session.get('bodymap_part','')
-    # URL se bhi aaye to le lo ?symptoms=fever,headache&gender=male&part=head
     url_sym = request.args.get('symptoms','')
     if url_sym:
         preselected_symptoms = [s.strip() for s in url_sym.split(',') if s.strip()]
@@ -193,9 +214,9 @@ def pp_page():
             preselected_symptoms=preselected_symptoms, preselected_gender=preselected_gender, preselected_part=preselected_part, bodymap=BODY_MAP)
     except Exception as e:
         print(f"PP ERROR: {e}")
-        return f"<h2>Welcome {session.get('username','User')}!</h2><p>Symptoms: {preselected_symptoms}</p><a href='/clear-loop'>Clear</a>", 200
+        return f"<h2>Welcome {session.get('username','User')}!</h2><p>Symptoms: {preselected_symptoms}</p><a href='/home'>Home</a>", 200
 
-# === BODY MAP API - Gender + Part -> Symptoms ===
+# === BODY MAP API ===
 @app.route('/api/bodymap', methods=['GET','POST'])
 def bodymap_api():
     if request.method == 'GET':
@@ -204,7 +225,6 @@ def bodymap_api():
         if part:
             return jsonify({'gender':gender,'part':part,'symptoms': BODY_MAP.get(gender, BODY_MAP['male']).get(part, [])})
         return jsonify(BODY_MAP.get(gender, BODY_MAP['male']))
-    # POST - Body Map se select karke PP pe bhejo
     data = request.get_json() or request.form.to_dict() or {}
     gender = str(data.get('gender','male')).lower()
     part = str(data.get('body_part') or data.get('part') or '')
@@ -216,7 +236,6 @@ def bodymap_api():
     session['bodymap_symptoms']=syms
     session['gender']=gender
     session.permanent=True; session.modified=True
-    # Agar fetch hai to json do, warna PP pe redirect
     if request.is_json:
         return jsonify({'status':'success','redirect':'/pp','symptoms':syms,'gender':gender,'part':part})
     return redirect(url_for('pp_page', symptoms=",".join(syms), gender=gender, part=part))
@@ -224,13 +243,13 @@ def bodymap_api():
 @app.route('/bodymap')
 def bodymap_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
-    return safe_render('bodymap.html', fallback='/pp')
+    return safe_render('bodymap.html', fallback='/home')
 
 @app.route('/resultp')
 def result_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
     r=session.get('last_result')
-    if not r: return redirect(url_for('pp_page'))
+    if not r: return redirect(url_for('home_page'))
     try:
         if os.path.exists(os.path.join(BASE_DIR, 'templates', 'Resultp.html')):
             return render_template('Resultp.html', result=r)
@@ -243,26 +262,9 @@ def result_page():
 def thankyou_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
     try: return render_template('thankyou.html')
-    except: return redirect(url_for('pp_page'))
-@app.route('/logout')
-def logout(): session.clear(); return redirect(url_for('cover_page'))
-@app.route('/mark_welcome_done')
-def mark_welcome_done():
-    session['welcome_shown']=True
-    session.permanent=True; session.modified=True
-    return redirect(url_for('pp_page'))
+    except: return redirect(url_for('home_page'))
 
-def safe_render(template_name, fallback='/pp'):
-    try:
-        path = os.path.join(BASE_DIR, 'templates', template_name)
-        if os.path.exists(path): return render_template(template_name)
-        alt = template_name.lower()
-        if os.path.exists(os.path.join(BASE_DIR, 'templates', alt)): return render_template(alt)
-        return redirect(fallback)
-    except Exception as e:
-        print(f"safe_render {template_name} error {e}")
-        return redirect(fallback)
-
+# ===== HOME PAGE KE SAARE BUTTON KE ROUTE =====
 @app.route('/emergency')
 def emergency_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
@@ -276,21 +278,59 @@ def doctor_ai_page():
 @app.route('/my-profile')
 @app.route('/profile')
 def my_profile_page():
-    if not session.get('is_logged_in'):
-        return redirect(url_for('login_page'))
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
     user_data={'username':session.get('username','User'),'email':session.get('user_email',''),'phone':session.get('user_phone',''),'login_time':session.get('login_time','')}
     try:
         for name in ['my_profile.html', 'my-profile.html', 'profile.html']:
             if os.path.exists(os.path.join(BASE_DIR, 'templates', name)):
                 return render_template(name, user=user_data)
     except Exception as e: print(f"Profile error: {e}")
-    return f"<h2>{user_data['username']}</h2><p>{user_data['email']}</p><a href='/logout'>Logout</a>"
+    return f"<h2>{user_data['username']}</h2><p>{user_data['email']}</p><a href='/home'>Home</a>"
 @app.route('/wellbeing')
 def wellbeing_page():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
     return safe_render('wellbeing.html')
 
-# === TRANSLATOR - SAME 5 TRANSLATOR, KOI CHANGE NAHI ===
+@app.route('/diet_plan')
+@app.route('/diet-plan')
+@app.route('/diet')
+def diet_plan_page():
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
+    return safe_render('diet_plan.html', fallback='/wellbeing')
+
+@app.route('/book')
+@app.route('/book-doctor')
+@app.route('/book_doctor')
+def book_doctor_page():
+    return render_template('book.html')
+
+@app.route('/family_locker')
+@app.route('/family-locker')
+def family_locker_page():
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
+    return safe_render('family_locker.html', fallback='/home')
+
+@app.route('/medicine_reminder')
+@app.route('/medicine-reminder')
+def medicine_reminder_page():
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
+    return safe_render('medicine_reminder.html', fallback='/home')
+
+@app.route('/medicine_info')
+@app.route('/medicine-info')
+def medicine_info_page():
+    if not session.get('is_logged_in'): return redirect(url_for('login_page'))
+    return safe_render('medicine_info.html', fallback='/home')
+
+@app.route('/update_profile', methods=['POST'])
+def update_profile():
+    data = request.get_json() or {}
+    if data.get('name'): session['username'] = data.get('name')
+    if data.get('email'): session['user_email'] = data.get('email')
+    session.modified = True
+    return jsonify({'status':'success'})
+
+# === TRANSLATOR ===
 def build_translator():
     base = {"fever": ["bukhar","bukhhar"], "headache": ["sir dard","sar dard"], "cough": ["khansi","khasi"],"cold": ["sardi","zukam"], "sore throat": ["gala kharab"], "fatigue": ["thakan","kamzori"],"abdominal pain": ["pet dard"], "vomiting": ["ulti"], "diarrhea": ["dast","loose motion"],"chest pain": ["seene me dard"], "acne": ["muhase","pimple"], "itching": ["khujli"], "rash": ["daane"],}
     trans = {}
@@ -357,12 +397,11 @@ def translate_to_english(text):
     except Exception as e: print(f"Groq Translate Fail: {e}")
     return text
 
-# === IMAGE READING - XRAY / BLOOD REPORT / SKIN / PDF ===
+# === IMAGE READING ===
 def analyze_medical_image(image_path, file_type='image'):
     try:
         GEMINI_KEY = get_env('GEMINI_API_KEY') or get_env('GOOGLE_API_KEY')
         if not GEMINI_KEY: return None
-        # PDF hai to text nikalne ki koshish, image hai to vision
         if file_type == 'pdf':
             try:
                 import fitz
@@ -406,7 +445,7 @@ def call_ai_doctor(user_message, history=[]):
         except Exception as e: print(f"Doctor {key_name} fail {e}"); continue
     return "I understand! Please tell me a little more, I will help you. If it feels serious, please consult a doctor."
 
-# === AUTH - SAME GMAIL + PHONE, KOI CHANGE NAHI ===
+# === AUTH ===
 def send_gmail_otp(to_email, otp):
     try:
         gmail_user = get_env('MAIL_USER') or get_env('GMAIL_USER')
@@ -452,23 +491,20 @@ def api_verify_login():
     session['is_logged_in']=True; session['username']=data.get('username','User'); session['user_email']=data.get('email','').lower(); session['user_phone']=data.get('phone',''); session['login_time']=datetime.now().strftime("%d-%m-%Y %H:%M")
     if 'welcome_shown' not in session: session['welcome_shown']=False
     session.pop('otp_code', None); session.permanent=True; session.modified=True
-    # DB me user save - agar DB hai to, nahi to ignore
     try:
         if DATABASE_URL:
             db_execute("INSERT INTO users (user_name, phone_number, email, login_time) VALUES (%s,%s,%s,NOW()) ON CONFLICT (email) DO UPDATE SET login_time=NOW()", (session['username'], session['user_phone'] or None, session['user_email'] or None))
     except: pass
-    redirect_url = '/welcome' if not session.get('welcome_shown') else '/pp'
+    redirect_url = '/welcome' if not session.get('welcome_shown') else '/home'
     return jsonify({'status':'success', 'redirect': redirect_url})
 
-# === PREDICT - BODYMAP + IMAGE + DB SAVE ===
+# === PREDICT ===
 @app.route('/predict', methods=['POST'])
 def predict_route():
     raw=request.form.get('symptoms') or ""
-    # Body Map se hidden field bhi aa sakta hai
     body_part = request.form.get('body_part') or session.get('bodymap_part','')
     gender = request.form.get('gender') or session.get('bodymap_gender','')
     if not raw.strip():
-        # Agar sirf body map symptoms hai to unko lo
         raw = request.form.get('bodymap_symptoms','') or ",".join(session.get('bodymap_symptoms',[]))
     if not raw.strip(): return redirect(url_for('pp_page'))
     print(f"USER TYPED: {raw} | BodyPart: {body_part} | Gender: {gender}")
@@ -525,7 +561,6 @@ def predict_route():
     if not doctor: doctor="General Physician"
     result={'disease':dname,'confidence':round(float(conf),2),'description':desc,'diet':diet,'exercise':exercise,'precaution':precaution,'lab_tests':lab,'doctor':doctor,'symptoms':", ".join(cleaned),'original_input':raw,'patient_name':request.form.get('patient_name') or session.get('username','Patient'),'age':request.form.get('age') or "N/A",'gender':gender or request.form.get('gender') or "N/A",'date':datetime.now().strftime("%d-%m-%Y %H:%M"),'duration':request.form.get('duration') or "N/A",'body_part':body_part,'uploaded_file': uploaded_filename, 'uploaded_path': uploaded_path,'uploaded_b64': uploaded_b64,'image_analysis': image_analysis, 'observed_from_image': observed_from_image,'ai_observation': ai_image_text,'ai_used': 'Yes - ' + (ai_data.get('Specialist','AI') if ai_data else 'No - API key missing')}
     session['last_result']=result; session.permanent=True; session.modified=True
-    # DB SAVE - agar Neon hai to patients + results me
     try:
         if DATABASE_URL:
             db_execute("INSERT INTO patients (patient_name, gender, age, symptoms, body_part) VALUES (%s,%s,%s,%s,%s)", (result['patient_name'], str(result['gender']), 0, result['symptoms'], body_part))
@@ -574,14 +609,12 @@ def doctor_chat_api():
         print(f"Doctor chat error {e}")
         return jsonify({'reply':"Network is slow, please try again.", 'source':'Error'}),200
 
-# === PDF MAKING - RESULT KA PDF ===
 @app.route('/download_pdf')
 def download_pdf():
     if not session.get('is_logged_in'): return redirect(url_for('login_page'))
     r = session.get('last_result')
-    if not r: return redirect(url_for('pp_page'))
+    if not r: return redirect(url_for('home_page'))
     try:
-        # ReportLab se PDF - Vercel pe bhi chalta hai
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
         from reportlab.lib.units import mm
@@ -615,7 +648,6 @@ def download_pdf():
             lines += ["", f"Image Finding: {r.get('ai_observation','')[:400]}"]
         lines += ["", "Disclaimer: This is AI based suggestion, not a medical diagnosis. Please consult a doctor."]
         for line in lines:
-            # Lambi line ko tod do
             while len(line) > 90:
                 c.drawString(40, y, line[:90]); y-=16; line=line[90:]
                 if y < 50: c.showPage(); y=h-40; c.setFont("Helvetica", 11)
@@ -625,7 +657,6 @@ def download_pdf():
         return send_file(buf, mimetype='application/pdf', as_attachment=True, download_name=f"PredictAI_Report_{r.get('patient_name','Patient')}.pdf")
     except Exception as e:
         print(f"PDF fail {e}")
-        # Fallback - HTML Print PDF
         html = f"<h1>Predict AI Report</h1><p>Patient: {r.get('patient_name')}</p><p>Disease: {r.get('disease')} - {r.get('confidence')}%</p><p>Symptoms: {r.get('symptoms')}</p><p>Diet: {r.get('diet')}</p><p>Exercise: {r.get('exercise')}</p><p>Precaution: {r.get('precaution')}</p><p>Doctor: {r.get('doctor')}</p><button onclick='window.print()'>Print / Save PDF</button>"
         return html
 

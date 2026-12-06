@@ -49,7 +49,7 @@
 <body>
     <!-- PP DATA - SARA JINJA YAHI HAI, JS ME EK BHI {{ }} NAHI HAI -->
     <div id="ppData" style="display:none"
-      data-symptoms='{{ preselected_symptoms | tojson | safe if preselected_symptoms else "[]" }}'
+      data-symptoms='{{ preselected_symptoms | tojson | safe }}'
       data-gender="{{ preselected_gender or '' }}"
       data-part="{{ preselected_part or '' }}"
       data-username="{{ session.get('username','User') }}"

@@ -3,155 +3,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Predict AI - Smart Disease System</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Predict AI - AI Doctor</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:'Inter', sans-serif; background:#080a0f; color:white;}
-::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#1f2937; border-radius:10px}
-.dot{animation: blink 1.4s infinite} .dot:nth-child(2){animation-delay:.2s} .dot:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,80%,100%{opacity:.3} 40%{opacity:1}}
-.chat-bubble{max-width:85%; white-space:pre-wrap; line-height:1.7}
-.user-bubble{background:linear-gradient(135deg,#6366f1,#8b5cf6); border-radius:18px 18px 4px 18px}
-.ai-bubble{background:#11141f; border:1px solid #1e2436; border-radius:18px 18px 18px 4px}
+*{box-sizing:border-box;font-family:'Poppins',sans-serif;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a1220;--card:#11141f;--card2:#1c2740;--border:#2a3650;--text:#fff;--muted:#8a9bb5;--blue:#2f80ff;--input:#11141f;--bubble-ai:#11141f;--bubble-user:#2f80ff;--menu:#1c2740}
+body[data-theme="light"]{--bg:#f2f6fa;--card:#fff;--card2:#fff;--border:#dbe6f0;--text:#0f2033;--muted:#5b6b80;--blue:#1a6ef0;--input:#fff;--bubble-ai:#fff;--bubble-user:#1a6ef0;--menu:#fff}
+body{margin:0;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+/* HEADER - No Online/Offline, No Theme Button */
+header{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--border);background:var(--card);flex-shrink:0}
+.h-left{display:flex;align-items:center;gap:10px}
+.h-logo{width:36px;height:36px;border-radius:10px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:16px}
+.h-name{font-weight:700;font-size:15px;line-height:1.1}.h-name small{display:block;font-size:10px;color:var(--muted);font-weight:400;letter-spacing:.5px}
+.hbtn{padding:8px 12px;border-radius:20px;background:var(--card2);border:1px solid var(--border);color:var(--text);font-size:12px;cursor:pointer;text-decoration:none}
+/* PIN BAR */
+#pinBar{display:none;background:var(--card2);border-bottom:1px solid var(--border);padding:9px 14px;font-size:12px;align-items:center;gap:8px}
+#pinBar.show{display:flex}
+/* SEARCH BAR IN CHAT */
+#searchBar{display:none;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border);gap:8px}
+#searchBar.show{display:flex}
+#searchBar input{flex:1;padding:9px 12px;border-radius:20px;border:1px solid var(--border);background:var(--input);color:var(--text);outline:none}
+/* CHAT */
+#chatBox{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+.msgRow{display:flex;flex-direction:column;max-width:85%;position:relative}
+.msgRow.user{align-self:flex-end;align-items:flex-end}
+.msgRow.ai{align-self:flex-start}
+.bubble{padding:10px 12px 18px;border-radius:14px;line-height:1.6;font-size:14px;white-space:pre-wrap;position:relative;cursor:pointer;min-width:60px}
+.msgRow.user .bubble{background:var(--bubble-user);color:#fff;border-radius:14px 14px 4px 14px}
+.msgRow.ai .bubble{background:var(--bubble-ai);border:1px solid var(--border);color:var(--text);border-radius:14px 14px 14px 4px}
+.bubble.starred{outline:1px solid #facc15}
+.bubble.selected{outline:2px solid var(--blue)}
+.replyQuote{background:rgba(0,0,0,.18);border-left:3px solid #fff;padding:6px 8px;border-radius:6px;font-size:12px;margin-bottom:6px;opacity:.9}
+.msgRow.ai .replyQuote{background:rgba(47,128,255,.12);border-left-color:var(--blue)}
+.meta{font-size:10px;color:rgba(255,255,255,.7);position:absolute;bottom:4px;right:8px;display:flex;gap:4px;align-items:center}
+.msgRow.ai .meta{color:var(--muted)}
+.tick{font-size:11px}
+.reactions{position:absolute;bottom:-12px;left:8px;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:2px 6px;font-size:13px;display:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.reactions.show{display:block}
+.pinTag{font-size:10px;color:#facc15;margin-bottom:2px}
+/* INPUT */
+.inputBar{padding:10px;border-top:1px solid var(--border);background:var(--bg);flex-shrink:0}
+.replyPreview{display:none;max-width:720px;margin:0 auto 8px;background:var(--card2);border-left:3px solid var(--blue);padding:8px 10px;border-radius:8px;font-size:12px;position:relative}
+.replyPreview.show{display:block}
+.inputWrap{max-width:720px;margin:auto;display:flex;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:26px;padding:6px 6px 6px 16px;align-items:flex-end}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);resize:none;font-size:14px;max-height:100px;padding:8px 0}
+.iconBtn{width:38px;height:38px;border-radius:50%;background:var(--card2);border:1px solid var(--border);color:var(--text);cursor:pointer;flex-shrink:0}
+.sendBtn{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;border:none;cursor:pointer;font-weight:700;flex-shrink:0}
+/* WHATSAPP STYLE MENU */
+#msgMenu{display:none;position:fixed;z-index:100;background:var(--menu);border:1px solid var(--border);border-radius:14px;width:220px;box-shadow:0 10px 30px rgba(0,0,0,.4);overflow:hidden}
+#msgMenu.show{display:block}
+#msgMenu button{display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;background:none;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:13px;cursor:pointer;text-align:left}
+#msgMenu button:last-child{border:none}
+#msgMenu button.danger{color:#ef4444}
+.reactRow{display:flex;justify-content:space-around;padding:10px;border-bottom:1px solid var(--border);background:var(--card2)}
+.reactRow span{font-size:20px;cursor:pointer;padding:4px}
+/* MODALS */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modalBox{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;width:100%;max-width:340px}
+.modalBox h3{margin:0 0 6px}.modalBox p{font-size:13px;color:var(--muted)}
+.btnRow{display:flex;gap:10px;margin-top:14px}.btnRow button{flex:1;padding:10px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+.btnCancel{background:var(--card2);color:var(--text);border:1px solid var(--border)!important}.btnBlue{background:var(--blue);color:#fff}.btnRed{background:#ef4444;color:#fff}
+/* HISTORY */
+#historyModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90;justify-content:flex-end}
+#historyModal.show{display:flex}.hPanel{width:100%;max-width:360px;background:var(--card);border-left:1px solid var(--border);height:100%;display:flex;flex-direction:column}
+#typing{display:none;padding:0 12px 8px}.dot{animation:blink 1.4s infinite;display:inline-block;width:7px;height:7px;background:var(--muted);border-radius:50%;margin-right:4px}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+#selectBar{display:none;background:var(--blue);color:#fff;padding:10px 14px;font-size:13px;justify-content:space-between;align-items:center}
+#selectBar.show{display:flex}
+@media(max-width:700px){.msgRow{max-width:92%}}
 </style>
 </head>
-<body class="h-screen flex flex-col">
+<body>
 
-<header class="h-[64px] flex items-center justify-between px-6 border-b border-[#1e2436] bg-[#0b0e18]/80 backdrop-blur sticky top-0 z-20">
-<div class="flex items-center gap-3">
-<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-[18px]">P</div>
-<div class="leading-tight">
-<span class="font-semibold text-[16px] block">Predict AI</span>
-<span class="text-[10px] text-gray-400 tracking-widest">SMART DISEASE SYSTEM</span>
-</div>
-<span id="statusBadge" class="text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-full border border-emerald-500/30 ml-2">Online - Checking...</span>
-</div>
-<div class="flex gap-2">
-<a href="/pp" class="px-4 py-2 rounded-full bg-[#11141f] border border-[#1e2436] text-sm hover:bg-[#1a1f32]">Symptom Check</a>
-<button id="historyBtn" class="px-4 py-2 rounded-full bg-[#11141f] border border-[#1e2436] text-sm hover:bg-[#1a1f32]">History</button>
+<header>
+<div class="h-left"><div class="h-logo"></div>⌬<div class="h-name">Predict AI<small>AI Doctor</small></div></div>
+<div style="display:flex;gap:6px">
+<button class="hbtn" onclick="toggleSearch()">Search</button>
+<button class="hbtn" onclick="showStarred()">Starred</button>
+<a href="/pp" class="hbtn">Symptom Check</a>
+<button class="hbtn" id="historyBtn">History</button>
 </div>
 </header>
 
-<div id="chatBox" class="flex-1 overflow-y-auto px-4 md:px-[20%] py-6 space-y-5">
-<div class="flex gap-3">
-<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold shrink-0">P</div>
-<div class="ai-bubble chat-bubble p-4 text-[14.5px] text-gray-200">
-Hello, I am your AI Doctor from Predict AI. Please describe your health problem in detail. You can write in English.
-</div>
-</div>
+<div id="selectBar"><span id="selCount">1 selected</span><div><button style="background:#fff;color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:700;cursor:pointer" onclick="copySelected()">Copy</button> <button style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:20px;font-weight:700;cursor:pointer" onclick="deleteSelected()">Delete</button> <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px;border-radius:20px;cursor:pointer" onclick="exitSelect()">Cancel</button></div></div>
+
+<div id="pinBar"><span>📌</span><span id="pinText" style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span><button onclick="unpin()" style="background:none;border:none;color:var(--muted);cursor:pointer">Unpin</button></div>
+
+<div id="searchBar"><input id="searchInput" placeholder="Search in chat..." oninput="doSearch(this.value)"><button class="hbtn" onclick="toggleSearch()">Close</button></div>
+
+<div id="chatBox"><div class="msgRow ai"><div class="bubble" data-id="0">Hello, I am your AI Doctor from Predict AI. Please describe your health problem in detail.<span class="meta">Now</span></div></div></div>
+
+<div id="typing"><div style="background:var(--card);border:1px solid var(--border);display:inline-block;padding:10px 14px;border-radius:20px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>
+
+<div class="inputBar">
+<div class="replyPreview" id="replyPreview"><b id="replyName">Replying to AI</b><div id="replyText" style="color:var(--muted);margin-top:2px"></div><button onclick="cancelReply()" style="position:absolute;top:6px;right:8px;background:none;border:none;color:var(--muted);cursor:pointer">×</button></div>
+<div class="inputWrap"><textarea id="userInput" rows="1" placeholder="Type a message..."></textarea><button class="iconBtn" id="micBtn">Mic</button><button class="sendBtn" id="sendBtn">Send</button></div>
+<p style="text-align:center;font-size:11px;color:var(--muted);margin:8px 0 0">Predict AI can make mistakes. Please verify important information.</p>
 </div>
 
-<div id="typing" class="hidden px-4 md:px-[20%] pb-2">
-<div class="flex gap-3">
-<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold">P</div>
-<div class="ai-bubble p-4 px-5 rounded-full flex gap-1"><span class="dot w-2 h-2 bg-gray-400 rounded-full"></span><span class="dot w-2 h-2 bg-gray-400 rounded-full"></span><span class="dot w-2 h-2 bg-gray-400 rounded-full"></span></div>
-</div>
-</div>
-
-<div class="p-4 bg-[#080a0f] border-t border-[#1e2436] sticky bottom-0">
-<div class="max-w-3xl mx-auto">
-<div class="flex items-end gap-2 bg-[#11141f] border border-[#232a41] rounded-[26px] p-2 pl-4 shadow-2xl focus-within:border-indigo-500/50 transition">
-<textarea id="userInput" rows="1" placeholder="Describe your symptoms in detail..." class="flex-1 bg-transparent outline-none text-[15px] placeholder:text-gray-500 resize-none max-h-[120px] py-2"></textarea>
-<button id="micBtn" class="w-9 h-9 rounded-full bg-[#1a1f32] flex items-center justify-center hover:bg-[#232a41] border border-[#232a41]">Mic</button>
-<button id="sendBtn" class="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center hover:bg-gray-200 font-bold">Send</button>
-</div>
-<p class="text-[11px] text-center text-gray-500 mt-3">Predict AI can make mistakes. Please verify important information. | <span id="footerStatus">Gemini + Groq Active</span></p>
-</div>
+<!-- WHATSAPP MENU -->
+<div id="msgMenu">
+<div class="reactRow"><span onclick="doReact('👍')">👍</span><span onclick="doReact('❤️')">❤️</span><span onclick="doReact('😂')">😂</span><span onclick="doReact('😮')">😮</span><span onclick="doReact('😢')">😢</span><span onclick="doReact('🙏')">🙏</span></div>
+<button onclick="menuAction('reply')">↩ Reply</button>
+<button onclick="menuAction('copy')">⧉ Copy</button>
+<button onclick="menuAction('forward')">➔ Forward</button>
+<button onclick="menuAction('pin')">📌 Pin</button>
+<button onclick="menuAction('star')">⭐ Star</button>
+<button onclick="menuAction('select')">☑ Select</button>
+<button onclick="menuAction('delete')" class="danger">🗑 Delete</button>
 </div>
 
-<div id="historyModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-30 flex justify-end">
-<div class="w-full max-w-[380px] bg-[#0b0e18] border-l border-[#1e2436] h-full flex flex-col">
-<div class="p-5 border-b border-[#1e2436] flex justify-between items-center">
-<h3 class="font-semibold">Your AI Chats</h3>
-<button id="closeHistory" class="w-8 h-8 rounded-full bg-[#11141f] border border-[#1e2436]">X</button>
-</div>
-<div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm text-gray-300"></div>
-<div class="p-4 border-t border-[#1e2436]">
-<button id="clearHistory" class="w-full py-2 rounded-full bg-[#11141f] border border-[#1e2436] text-sm text-red-400 hover:bg-red-500/10">Clear All Chats</button>
-</div>
-</div>
-</div>
+<!-- FORWARD MODAL -->
+<div class="modal" id="forwardModal"><div class="modalBox"><h3>Forward Message</h3><p id="forwardText"></p><div style="margin-top:12px"><button style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer;margin-bottom:8px" onclick="doForwardConfirm('Symptom Check')">→ Symptom Check Page</button><button style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card2);color:var(--text);text-align:left;cursor:pointer" onclick="doForwardConfirm('Doctor')">→ Book Doctor</button></div><div class="btnRow"><button class="btnCancel" onclick="closeModal('forwardModal')">Cancel</button></div></div></div>
+
+<!-- DELETE MODAL -->
+<div class="modal" id="deleteModal"><div class="modalBox"><h3>Delete Message?</h3><p>Do you want to delete this message?</p><div class="btnRow"><button class="btnCancel" onclick="closeModal('deleteModal')">No</button><button class="btnRed" onclick="confirmDelete()">Yes, Delete</button></div></div></div>
+
+<!-- HISTORY -->
+<div id="historyModal"><div class="hPanel"><div style="padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between"><b>Your AI Chats</b><button class="hbtn" id="closeHistory">X</button></div><div id="historyList" style="flex:1;overflow:auto;padding:12px"></div><div style="padding:12px;border-top:1px solid var(--border)"><button id="clearHistory" style="width:100%;padding:10px;border-radius:20px;background:var(--card2);border:1px solid var(--border);color:#ef4444;cursor:pointer">Clear All Chats</button></div></div></div>
+
+<div id="toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#0f2033;color:#fff;padding:10px 16px;border-radius:20px;font-size:12px;display:none;z-index:300"></div>
 
 <script>
-const chatBox = document.getElementById('chatBox');
-const userInput = document.getElementById('userInput');
-const sendBtn = document.getElementById('sendBtn');
-const typing = document.getElementById('typing');
-const micBtn = document.getElementById('micBtn');
-const historyBtn = document.getElementById('historyBtn');
-const historyModal = document.getElementById('historyModal');
-const closeHistory = document.getElementById('closeHistory');
-const historyList = document.getElementById('historyList');
-const clearHistory = document.getElementById('clearHistory');
-const statusBadge = document.getElementById('statusBadge');
-const footerStatus = document.getElementById('footerStatus');
+// ===== THEME - SIRF HOME PROFILE BUTTON SE CHALEGA =====
+// Is page me koi theme button nahi hai. Ye sirf localStorage 'predict_theme' ko padhta hai.
+function applyTheme(){ document.body.setAttribute('data-theme', localStorage.getItem('predict_theme') || 'dark'); }
+applyTheme();
+// Agar Home se theme badla to ye page bhi turant badal jayega
+window.addEventListener('storage', (e)=>{ if(e.key==='predict_theme') applyTheme(); });
+// Har 1 sec me bhi check karo taaki same tab me bhi sync rahe
+setInterval(applyTheme, 1000);
 
-let chatHistory = JSON.parse(localStorage.getItem('predict_ai_chats') || '[]');
+let chatBox=document.getElementById('chatBox'), userInput=document.getElementById('userInput'), typing=document.getElementById('typing');
+let chatHistory=JSON.parse(localStorage.getItem('predict_ai_chats')||'[]');
+let msgId=1, currentMsg=null, replyTo=null, selectedIds=new Set(), pinnedId=null;
 
-function saveToHistory(userMsg, aiMsg, source){
- chatHistory.push({user: userMsg, ai: aiMsg, source: source, time: new Date().toLocaleString()});
- localStorage.setItem('predict_ai_chats', JSON.stringify(chatHistory));
- renderHistory();
-}
-function renderHistory(){
- if(chatHistory.length===0){ historyList.innerHTML='<p class="text-gray-500 text-center mt-10">No chats yet</p>'; return; }
- historyList.innerHTML = chatHistory.map(c=>`
-  <div class="p-3 rounded-xl bg-[#11141f] border border-[#1e2436]">
-   <p class="text-[11px] text-gray-500 mb-1">${c.time} • ${c.source || ''}</p>
-   <p class="text-indigo-300"><b>You:</b> ${c.user.substring(0,80)}</p>
-   <p class="text-gray-300 mt-1"><b>AI:</b> ${c.ai.substring(0,120)}...</p>
-  </div>
- `).reverse().join('');
-}
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function timeNow(){return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}
+function esc(t){return t.replace(/</g,"&lt;")}
+
+// ADD MESSAGE - WhatsApp style with time + tick
 function addMessage(text, isUser, source){
- const div = document.createElement('div');
- div.className = 'flex gap-3 ' + (isUser ? 'justify-end' : '');
- const safeText = text.replace(/</g,"&lt;").replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
- div.innerHTML = isUser ? `<div class="user-bubble chat-bubble p-3.5 px-4 text-[14.5px]">${safeText}</div>` : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-xs font-bold shrink-0">P</div><div class="ai-bubble chat-bubble p-4 text-[14.5px] text-gray-200"><div class="text-[10px] text-gray-500 mb-1">${source ? '● '+source : ''}</div>${safeText}</div>`;
- chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
+  let row=document.createElement('div'); row.className='msgRow '+(isUser?'user':'ai'); row.dataset.id=msgId;
+  let replyHtml = replyTo ? `<div class="replyQuote">${esc(replyTo.text.substring(0,80))}</div>` : '';
+  let tick = isUser ? `<span class="tick">✓✓</span>` : '';
+  row.innerHTML=`<div class="bubble" data-id="${msgId}">${replyHtml}${esc(text).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}<span class="meta">${timeNow()} ${tick}</span><div class="reactions"></div></div>`;
+  let bub=row.querySelector('.bubble');
+  bub.addEventListener('click', (e)=>{ if(selectedIds.size>0){ toggleSelect(row, bub); return; } openMenu(e, row, bub); });
+  bub.addEventListener('contextmenu', (e)=>{ e.preventDefault(); openMenu(e,row,bub); });
+  // Long press for mobile
+  let timer; bub.addEventListener('touchstart', ()=>{ timer=setTimeout(()=>openMenu({clientX:100,clientY:200},row,bub),500) }); bub.addEventListener('touchend', ()=>clearTimeout(timer));
+  chatBox.appendChild(row); chatBox.scrollTop=chatBox.scrollHeight;
+  let myReply = replyTo; replyTo=null; document.getElementById('replyPreview').classList.remove('show');
+  msgId++; return row;
 }
 
-// CHECK API STATUS ON LOAD
-fetch('/api/doctor_chat').then(r=>r.json()).then(d=>{
-  statusBadge.textContent = `Online - ${d.gemini?'Gemini':''} ${d.groq?'+ Groq':''} • ${d.diseases||410} Diseases`;
-  statusBadge.className = "text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded-full border border-emerald-500/30 ml-2";
-  footerStatus.textContent = `${d.gemini?'Gemini':''} ${d.groq?'+ Groq':''} Active • ${d.diseases||410} Diseases`;
-}).catch(()=>{
-  statusBadge.textContent = "Offline - Please check API keys";
-  statusBadge.className = "text-[11px] bg-red-500/20 text-red-400 px-2 py-1 rounded-full border border-red-500/30 ml-2";
-});
+// ===== WHATSAPP MENU =====
+function openMenu(e,row,bub){
+  currentMsg={row,bub, id:row.dataset.id, text:bub.innerText.replace(/Now|✓✓/g,'').trim()};
+  let menu=document.getElementById('msgMenu');
+  menu.classList.add('show');
+  let x=e.clientX||100, y=e.clientY||200;
+  menu.style.left=Math.min(x, window.innerWidth-230)+'px'; menu.style.top=Math.min(y, window.innerHeight-340)+'px';
+}
+document.addEventListener('click',(e)=>{ if(!e.target.closest('#msgMenu') && !e.target.closest('.bubble')) document.getElementById('msgMenu').classList.remove('show'); });
 
+function menuAction(act){
+  document.getElementById('msgMenu').classList.remove('show');
+  if(!currentMsg) return;
+  let text=currentMsg.text, bub=currentMsg.bub;
+  if(act==='reply'){ replyTo={text:text}; document.getElementById('replyName').textContent=currentMsg.row.classList.contains('user')?'Replying to You':'Replying to AI Doctor'; document.getElementById('replyText').textContent=text.substring(0,100); document.getElementById('replyPreview').classList.add('show'); userInput.focus(); }
+  if(act==='copy'){ navigator.clipboard.writeText(text).then(()=>toast('Copied to clipboard')); }
+  if(act==='forward'){ document.getElementById('forwardText').textContent='"'+text.substring(0,100)+'"'; document.getElementById('forwardModal').classList.add('show'); }
+  if(act==='pin'){ pinnedId=currentMsg.id; document.getElementById('pinText').textContent=text.substring(0,80); document.getElementById('pinBar').classList.add('show'); toast('Message Pinned'); }
+  if(act==='star'){ bub.classList.toggle('starred'); toast(bub.classList.contains('starred')?'Starred ⭐':'Unstarred'); }
+  if(act==='select'){ toggleSelect(currentMsg.row, bub); }
+  if(act==='delete'){ document.getElementById('deleteModal').classList.add('show'); }
+}
+function doReact(emoji){
+  document.getElementById('msgMenu').classList.remove('show');
+  if(!currentMsg) return;
+  let r=currentMsg.bub.querySelector('.reactions'); r.textContent=emoji; r.classList.add('show'); toast('Reacted '+emoji);
+}
+function confirmDelete(){ if(currentMsg){ currentMsg.row.remove(); toast('Message deleted'); } closeModal('deleteModal'); }
+function doForwardConfirm(where){ closeModal('forwardModal'); toast('Forwarded to '+where); }
+function unpin(){ document.getElementById('pinBar').classList.remove('show'); pinnedId=null; }
+function cancelReply(){ replyTo=null; document.getElementById('replyPreview').classList.remove('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+// SELECT MODE
+function toggleSelect(row,bub){
+  let id=row.dataset.id;
+  if(selectedIds.has(id)){ selectedIds.delete(id); bub.classList.remove('selected'); } else { selectedIds.add(id); bub.classList.add('selected'); }
+  if(selectedIds.size>0){ document.getElementById('selectBar').classList.add('show'); document.getElementById('selCount').textContent=selectedIds.size+' selected'; } else { exitSelect(); }
+}
+function exitSelect(){ selectedIds.clear(); document.querySelectorAll('.bubble.selected').forEach(b=>b.classList.remove('selected')); document.getElementById('selectBar').classList.remove('show'); }
+function copySelected(){ let txt=[...document.querySelectorAll('.bubble.selected')].map(b=>b.innerText).join('\n'); navigator.clipboard.writeText(txt).then(()=>toast('Copied '+selectedIds.size+' messages')); exitSelect(); }
+function deleteSelected(){ document.querySelectorAll('.bubble.selected').forEach(b=>b.closest('.msgRow').remove()); toast('Deleted'); exitSelect(); }
+
+// SEARCH + STARRED
+function toggleSearch(){ let s=document.getElementById('searchBar'); s.classList.toggle('show'); if(!s.classList.contains('show')){ document.querySelectorAll('.msgRow').forEach(r=>r.style.display=''); } }
+function doSearch(q){ q=q.toLowerCase(); document.querySelectorAll('.msgRow').forEach(r=>{ r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none'; }); }
+function showStarred(){ let hasStar=document.querySelector('.bubble.starred'); if(!hasStar){ toast('No starred messages'); return; } document.querySelectorAll('.msgRow').forEach(r=>{ r.style.display = r.querySelector('.bubble.starred') ? '' : 'none'; }); toast('Showing starred messages - Search Close karo to wapas aayega'); }
+
+// HISTORY
+function saveToHistory(u,a,s){ chatHistory.push({user:u,ai:a,source:s,time:new Date().toLocaleString()}); localStorage.setItem('predict_ai_chats', JSON.stringify(chatHistory)); renderHistory(); }
+function renderHistory(){ let h=document.getElementById('historyList'); if(!chatHistory.length){ h.innerHTML='<p style="text-align:center;color:var(--muted);margin-top:40px">No chats yet</p>'; return; } h.innerHTML=chatHistory.map(c=>`<div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px"><p style="font-size:11px;color:var(--muted)">${c.time}</p><p><b>You:</b> ${c.user.substring(0,80)}</p><p style="margin-top:4px"><b>AI:</b> ${c.ai.substring(0,120)}...</p></div>`).reverse().join(''); }
+
+// SEND
 async function sendMessage(){
- const msg = userInput.value.trim(); if(!msg) return;
- addMessage(msg, true); userInput.value = ''; userInput.style.height='auto';
- typing.classList.remove('hidden'); chatBox.scrollTop = chatBox.scrollHeight;
- try{
-   const res = await fetch('/api/doctor_chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: msg})});
-   const data = await res.json(); 
-   typing.classList.add('hidden');
-   addMessage(data.reply || "No reply received. Please try again.", false, data.source); 
-   saveToHistory(msg, data.reply, data.source);
- }catch(e){ 
-   typing.classList.add('hidden'); 
-   addMessage("Network error. Please check your connection and try again. Error: "+e.message, false, "Error"); 
- }
+  let msg=userInput.value.trim(); if(!msg) return;
+  addMessage(msg, true); userInput.value=''; userInput.style.height='auto'; typing.style.display='block';
+  try{
+    let res=await fetch('/api/doctor_chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+    let data=await res.json(); typing.style.display='none';
+    addMessage(data.reply||"No reply received.", false); saveToHistory(msg, data.reply, data.source);
+  }catch(e){ typing.style.display='none'; addMessage("Network error. Please check connection.", false); }
 }
-sendBtn.onclick = sendMessage;
-userInput.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }});
-userInput.addEventListener('input', ()=>{ userInput.style.height='auto'; userInput.style.height=userInput.scrollHeight+'px'; });
-micBtn.onclick = ()=>{
- if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){ alert("Voice input is not supported in this browser."); return; }
- const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
- const rec = new SR(); rec.lang='en-US'; rec.start();
- micBtn.innerHTML='<span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>';
- rec.onresult = (e)=>{ userInput.value = e.results[0][0].transcript; };
- rec.onend = ()=>{ micBtn.innerHTML='Mic'; };
+document.getElementById('sendBtn').onclick=sendMessage;
+userInput.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); }});
+userInput.addEventListener('input',()=>{ userInput.style.height='auto'; userInput.style.height=userInput.scrollHeight+'px'; });
+document.getElementById('micBtn').onclick=()=>{
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){ alert("Voice not supported"); return; }
+  let SR=window.SpeechRecognition||window.webkitSpeechRecognition; let rec=new SR(); rec.lang='en-US'; rec.start();
+  rec.onresult=(e)=>{ userInput.value=e.results[0][0].transcript; };
 };
-historyBtn.onclick = ()=>{ renderHistory(); historyModal.classList.remove('hidden'); };
-closeHistory.onclick = ()=> historyModal.classList.add('hidden');
-historyModal.onclick = (e)=>{ if(e.target===historyModal) historyModal.classList.add('hidden'); };
-clearHistory.onclick = ()=>{ if(confirm('Clear all chats?')){ chatHistory=[]; localStorage.removeItem('predict_ai_chats'); renderHistory(); }};
+document.getElementById('historyBtn').onclick=()=>{ renderHistory(); document.getElementById('historyModal').classList.add('show'); };
+document.getElementById('closeHistory').onclick=()=>document.getElementById('historyModal').classList.remove('show');
+document.getElementById('historyModal').onclick=(e)=>{ if(e.target.id==='historyModal') e.target.classList.remove('show'); };
+document.getElementById('clearHistory').onclick=()=>{ if(confirm('Clear all chats?')){ chatHistory=[]; localStorage.removeItem('predict_ai_chats'); renderHistory(); } };
 renderHistory();
 </script>
 </body>
